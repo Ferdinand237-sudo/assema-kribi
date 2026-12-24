@@ -94,16 +94,16 @@ export default function RedactionFil({
 
   return (
     <>
-      <form key={cleFormulaire} action={creerArticleOptimiste} className="cadre mb-8 space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
-        <h2 className="font-semibold text-encre">Nouvel article</h2>
+      <form key={cleFormulaire} action={creerArticleOptimiste} className="cadre mb-12 space-y-4">
+        <h2 className="titre-carte">Nouvel article</h2>
 
         {commissions.length > 0 && (
-          <div className="rounded-lg border border-black/10 p-3">
-            <label className="flex items-center gap-2 text-sm text-encre/85">
-              <input type="radio" name="categorie" value="commission" defaultChecked required className="accent-primaire" />
+          <div className="rounded-3xl bg-white px-4 py-2">
+            <label className="choix">
+              <input type="radio" name="categorie" value="commission" defaultChecked required />
               Article de commission
             </label>
-            <select name="commissionId" className="champ mt-2 text-sm">
+            <select aria-label="Commission" name="commissionId" className="champ mt-2">
               {commissions.map((c) => (
                 <option key={c.id} value={c.id}>{c.nom}</option>
               ))}
@@ -112,14 +112,17 @@ export default function RedactionFil({
         )}
 
         {rubriquesCulture.map((r) => (
-          <label key={r.valeur} className="flex items-center gap-2 rounded-lg border border-black/10 p-3 text-sm text-encre/85">
-            <input type="radio" name="categorie" value={r.valeur} required={commissions.length === 0} className="accent-primaire" />
+          <label key={r.valeur} className="choix rounded-3xl bg-white px-4">
+            <input type="radio" name="categorie" value={r.valeur} required={commissions.length === 0}  />
             {r.label}
           </label>
         ))}
 
-        <input name="title" placeholder="Titre" required className="champ" />
-        <EditeurFormatte name="content" placeholder="Contenu de l'article" required televerserImage={uploaderImageContenu} />
+        <label className="block">
+          <span className="etiquette">Titre</span>
+          <input name="title" required className="champ" />
+        </label>
+        <EditeurFormatte name="content" etiquette="Contenu de l'article" required televerserImage={uploaderImageContenu} />
         <div className="flex flex-wrap gap-2">
           <BoutonEnvoi name="_action" value="brouillon" className="bouton bouton-secondaire" texteEnvoi="Enregistrement...">
             Enregistrer en brouillon
@@ -136,32 +139,32 @@ export default function RedactionFil({
         </div>
       </form>
 
-      <h2 className="mb-3 font-semibold text-encre">Mes articles</h2>
-      <div className="space-y-3">
+      <h2 className="titre-carte mb-4 mt-12">Mes articles</h2>
+      <div className="space-y-4">
         {articlesOptimistes.map((a) => {
           const statut = LABELS_STATUT[a.status]
           const sourceLabel = a.categorie === 'commission' ? a.commissions?.nom : LABELS_CATEGORIE[a.categorie]
           const enAttenteEnvoi = a.id.startsWith('temp-')
           return (
-            <div key={a.id} className={`cadre border border-black/10 bg-white p-3 pt-4 shadow-sm ${enAttenteEnvoi ? 'opacity-60' : ''}`}>
-              <div className="flex items-center justify-between">
-                <p className="font-medium text-encre">{a.title}</p>
+            <div key={a.id} className={`cadre ${enAttenteEnvoi ? 'opacity-60' : ''}`}>
+              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+                <p className="font-medium">{a.title}</p>
                 <span className={`badge-statut ${statut.classe}`}>{statut.label}</span>
               </div>
-              <p className="text-xs text-encre/50">{sourceLabel}</p>
+              <p className="text-sm text-encre/75">{sourceLabel}</p>
               {a.status === 'rejected' && a.rejection_reason && (
-                <p className="mt-1 text-xs text-erreur">Motif du rejet : {a.rejection_reason}</p>
+                <p className="mt-1 text-sm text-erreur">Motif du rejet : {a.rejection_reason}</p>
               )}
               {!enAttenteEnvoi && (
                 <div className="mt-2 flex items-center gap-3">
-                  <a href={`/redaction/${a.id}`} className="text-xs font-medium text-primaire hover:underline">
+                  <a href={`/redaction/${a.id}`} className="action">
                     Modifier
                   </a>
                   <form action={supprimerArticleOptimiste.bind(null, a.id)}>
                     <input type="hidden" name="articleId" value={a.id} />
                     <BoutonConfirmation
                       message={`Supprimer définitivement l'article "${a.title}" ?`}
-                      className="text-xs font-medium text-erreur hover:underline"
+                      className="action action-danger"
                     >
                       Supprimer
                     </BoutonConfirmation>
@@ -172,7 +175,7 @@ export default function RedactionFil({
           )
         })}
         {articlesOptimistes.length === 0 && (
-          <p className="text-sm text-encre/60">Tu n'as encore rédigé aucun article.</p>
+          <p className="text-encre/75">Tu n'as encore rédigé aucun article.</p>
         )}
       </div>
     </>

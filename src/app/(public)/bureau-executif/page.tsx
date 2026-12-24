@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Portrait, Vide } from '@/components/page'
 import Reveal from '@/components/reveal'
-import ZoomableImage from '@/components/zoomable-image'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,27 +14,28 @@ export default async function PageBureauExecutif() {
     .order('poste_bureau')
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="mb-8 font-display text-3xl font-semibold text-encre">Bureau exécutif</h1>
-
+    <Page>
+      <EnTete titre="Bureau exécutif" />
       {membres && membres.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
           {membres.map((m: any, i: number) => (
-            <Reveal key={m.id} delayMs={i * 80}>
-              <a href={`/membres/${m.id}`} className="carte-interactive block h-full rounded-lg border border-black/5 bg-white p-4 text-center shadow-sm">
-                {m.profile_privacy?.show_photo && m.avatar_url && (
-                  <ZoomableImage src={m.avatar_url} alt="" className="mx-auto mb-3 h-20 w-20 rounded-full object-cover" />
-                )}
-                <p className="font-semibold text-encre">{m.first_name} {m.last_name}</p>
-                <p className="text-sm text-primaire">{m.poste_bureau}</p>
-                {m.bio && <p className="mt-2 text-xs text-encre/60">{m.bio}</p>}
+            <Reveal key={m.id} delayMs={(i % 4) * 80}>
+              <a href={`/membres/${m.id}`} className="carte-interactive text-center">
+                <Portrait
+                  src={m.profile_privacy?.show_photo ? m.avatar_url : null}
+                  nom={m.first_name}
+                  className="mx-auto h-32 w-32 text-5xl sm:h-44 sm:w-44"
+                />
+                <h2 className="titre-carte mt-4">{m.first_name} {m.last_name}</h2>
+                <p className="font-medium text-primaire-fonce">{m.poste_bureau}</p>
+                {m.bio && <p className="mt-2 line-clamp-3 text-encre/75">{m.bio}</p>}
               </a>
             </Reveal>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-encre/60">Le bureau exécutif n'a pas encore été renseigné.</p>
+        <Vide icone="personne">Le bureau exécutif n'a pas encore été renseigné.</Vide>
       )}
-    </div>
+    </Page>
   )
 }

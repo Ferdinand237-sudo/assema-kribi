@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Vide } from '@/components/page'
 import ContenuFormatte from '@/components/contenu-formatte'
 import type { Metadata } from 'next'
 
@@ -18,48 +19,35 @@ export default async function PageAPropos() {
   const missions = (c.missions ?? '').split('\n').filter(Boolean)
   const objectifs = (c.objectifs ?? '').split('\n').filter(Boolean)
 
+  const rienRenseigne = !c.histoire && !c.vision && !c.valeurs && missions.length === 0 && objectifs.length === 0
+
+  const partie = (titre: string, contenu: React.ReactNode) => (
+    <section className="grid gap-3 border-t border-trait py-10 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:py-14">
+      <h2 className="titre-section">{titre}</h2>
+      <div className="max-w-2xl text-lg">{contenu}</div>
+    </section>
+  )
+
+  const liste = (lignes: string[]) => (
+    <ul className="space-y-4">
+      {lignes.map((l, i) => (
+        <li key={i} className="flex gap-4">
+          <span aria-hidden="true" className="mt-[0.45em] h-3.5 w-3.5 flex-shrink-0 rounded-full bg-soleil" />
+          <span className="min-w-0">{l}</span>
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="mb-8 text-center font-display text-3xl font-semibold text-encre">À propos de l'ASSEMA</h1>
-
-      {c.histoire && (
-        <section className="mb-8">
-          <h2 className="mb-2 text-center font-display text-xl font-semibold text-primaire">Présentation générale</h2>
-          <div className="text-justify"><ContenuFormatte texte={c.histoire} /></div>
-        </section>
-      )}
-
-      {c.vision && (
-        <section className="mb-8">
-          <h2 className="mb-2 text-center font-display text-xl font-semibold text-primaire">Vision</h2>
-          <div className="text-justify"><ContenuFormatte texte={c.vision} /></div>
-        </section>
-      )}
-
-      {missions.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-2 text-center font-display text-xl font-semibold text-primaire">Missions</h2>
-          <ul className="list-inside list-disc space-y-1 text-encre/80">
-            {missions.map((m: string, i: number) => <li key={i}>{m}</li>)}
-          </ul>
-        </section>
-      )}
-
-      {objectifs.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-2 text-center font-display text-xl font-semibold text-primaire">Objectifs</h2>
-          <ul className="list-inside list-disc space-y-1 text-encre/80">
-            {objectifs.map((o: string, i: number) => <li key={i}>{o}</li>)}
-          </ul>
-        </section>
-      )}
-
-      {c.valeurs && (
-        <section>
-          <h2 className="mb-2 text-center font-display text-xl font-semibold text-primaire">Valeurs</h2>
-          <div className="text-justify"><ContenuFormatte texte={c.valeurs} /></div>
-        </section>
-      )}
-    </div>
+    <Page>
+      <EnTete titre="À propos de l'ASSEMA" />
+      {c.histoire && partie('Présentation générale', <ContenuFormatte texte={c.histoire} />)}
+      {c.vision && partie('Vision', <ContenuFormatte texte={c.vision} />)}
+      {missions.length > 0 && partie('Missions', liste(missions))}
+      {objectifs.length > 0 && partie('Objectifs', liste(objectifs))}
+      {c.valeurs && partie('Valeurs', <ContenuFormatte texte={c.valeurs} />)}
+      {rienRenseigne && <Vide icone="conte">Cette page est en cours de rédaction.</Vide>}
+    </Page>
   )
 }

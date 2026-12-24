@@ -12,7 +12,7 @@ export default function NavLink({
   href,
   children,
   className = '',
-  activeClassName = 'text-primaire font-semibold',
+  activeClassName = 'nav-actif',
   onClick,
 }: {
   href: string
@@ -25,7 +25,7 @@ export default function NavLink({
   const actif = estLienActif(pathname, href)
 
   return (
-    <a href={href} onClick={onClick} className={`${className} ${actif ? activeClassName : ''}`.trim()}>
+    <a href={href} onClick={onClick} aria-current={actif ? 'page' : undefined} className={`${className} ${actif ? activeClassName : ''}`.trim()}>
       {children}
     </a>
   )

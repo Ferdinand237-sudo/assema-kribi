@@ -3,6 +3,8 @@ import { redirect, notFound } from 'next/navigation'
 import { envoyerMessage } from '../actions'
 import ZoomableImage from '@/components/zoomable-image'
 import MessagerieFil from '@/components/messagerie-fil'
+import { Alerte, Portrait } from '@/components/page'
+import Icone from '@/components/icone'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,21 +44,24 @@ export default async function PageConversation({
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col">
-      <div className="mx-auto flex w-full min-h-0 max-w-2xl flex-1 flex-col px-6 py-4">
-        <div className="mb-2 flex items-center gap-3 border-b border-black/10 pb-3">
-          {autreProfil.avatar_url && (
-            <ZoomableImage src={autreProfil.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-5 pb-4 pt-3 sm:px-8">
+        <div className="flex items-center gap-3 border-b border-trait pb-3">
+          <a href="/messagerie" aria-label="Toutes les conversations" className="-ml-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full hover:bg-fond-clair">
+            <Icone nom="retour" />
+          </a>
+          {autreProfil.avatar_url ? (
+            <ZoomableImage src={autreProfil.avatar_url} alt="" className="h-12 w-12 flex-shrink-0 rounded-full object-cover" />
+          ) : (
+            <Portrait nom={autreProfil.first_name} />
           )}
-          <div>
-            <p className="font-semibold text-encre">{autreProfil.first_name} {autreProfil.last_name}</p>
-            <a href={`/membres/${autreId}`} className="text-xs text-primaire hover:underline">Voir le profil</a>
+          <div className="min-w-0">
+            <h1 className="titre-carte truncate">{autreProfil.first_name} {autreProfil.last_name}</h1>
+            <a href={`/membres/${autreId}`} className="font-medium text-primaire-fonce hover:underline">Voir le profil</a>
           </div>
         </div>
 
         {erreur === 'refuse' && (
-          <p className="badge-erreur mb-3 mt-3 block w-fit rounded-lg px-4 py-3 text-sm">
-            Ce membre n'accepte pas les messages privés pour le moment.
-          </p>
+          <div className="mt-4"><Alerte type="erreur">Ce membre n'accepte pas les messages privés pour le moment.</Alerte></div>
         )}
 
         {autreProfil.allow_messages ? (
@@ -68,13 +73,9 @@ export default async function PageConversation({
                 const estMoi = m.sender_id === user.id
                 return (
                   <div key={m.id} className={`flex ${estMoi ? 'justify-end' : 'justify-start'}`}>
-                    <div
-                      className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
-                        estMoi ? 'rounded-br-md bg-primaire text-white' : 'rounded-bl-md bg-white text-encre'
-                      }`}
-                    >
+                    <div className={`bulle ${estMoi ? 'bulle-moi' : 'bulle-autre'}`}>
                       <p className="whitespace-pre-wrap break-words">{m.content}</p>
-                      <p className={`mt-1 text-right font-mono text-[10px] ${estMoi ? 'text-white/60' : 'text-encre/35'}`}>
+                      <p className={`mt-1 text-right text-sm ${estMoi ? 'text-white/85' : 'text-encre/70'}`}>
                         {new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -82,12 +83,10 @@ export default async function PageConversation({
                 )
               })}
               {(!messages || messages.length === 0) && (
-                <p className="text-sm text-encre/60">Aucun message pour l'instant. Lance la conversation !</p>
+                <p className="py-10 text-center text-encre/75">Aucun message pour l'instant.</p>
               )}
             </div>
-            <p className="border-t border-black/10 pt-3 text-sm text-encre/60">
-              Ce membre n'accepte pas les messages privés.
-            </p>
+            <p className="border-t border-trait pt-4 text-encre/75">Ce membre n'accepte pas les messages privés.</p>
           </>
         )}
       </div>

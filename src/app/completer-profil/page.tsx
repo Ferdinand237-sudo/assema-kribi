@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { completerProfil } from './actions'
 import ZoomableImage from '@/components/zoomable-image'
+import EspaceConnexion from '@/components/espace-connexion'
+import { Alerte } from '@/components/page'
 
 export default async function PageCompleterProfil({
   searchParams,
@@ -23,52 +25,31 @@ export default async function PageCompleterProfil({
     .single()
 
   return (
-    <div className="mx-auto max-w-md px-6 py-12">
-      <h1 className="mb-2 text-2xl font-semibold text-encre">Encore une étape 👋</h1>
-      <p className="mb-6 text-sm text-encre/70">
-        On a récupéré tes infos depuis Google. Complète juste ta filière pour finaliser ton profil ASSEMA.
-      </p>
-
-      {erreur && (
-        <p className="badge-erreur mb-4 block w-fit rounded-lg px-4 py-3 text-sm">{erreur}</p>
-      )}
-
+    <EspaceConnexion
+      titre="Encore une étape"
+      intro="On a récupéré tes infos depuis Google. Complète juste ta filière pour finaliser ton profil ASSEMA."
+    >
+      {erreur && <Alerte type="erreur">{erreur}</Alerte>}
       {profile?.avatar_url && (
-        <ZoomableImage
-          src={profile.avatar_url}
-          alt="Photo de profil"
-          className="mb-4 h-16 w-16 rounded-full object-cover"
-        />
+        <ZoomableImage src={profile.avatar_url} alt="Photo de profil" className="mb-6 h-20 w-20 rounded-full object-cover" />
       )}
-
-      <form action={completerProfil} className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
-          <input
-            name="firstName"
-            defaultValue={profile?.first_name ?? ''}
-            placeholder="Prénom"
-            required
-            className="champ"
-          />
-          <input
-            name="lastName"
-            defaultValue={profile?.last_name ?? ''}
-            placeholder="Nom"
-            required
-            className="champ"
-          />
+      <form action={completerProfil} className="space-y-4">
+        <div className="grid gap-4 min-[380px]:grid-cols-2">
+          <div>
+            <label htmlFor="firstName" className="etiquette">Prénom</label>
+            <input id="firstName" name="firstName" defaultValue={profile?.first_name ?? ''} required className="champ" />
+          </div>
+          <div>
+            <label htmlFor="lastName" className="etiquette">Nom</label>
+            <input id="lastName" name="lastName" defaultValue={profile?.last_name ?? ''} required className="champ" />
+          </div>
         </div>
-        <input
-          name="filiere"
-          defaultValue={profile?.filiere ?? ''}
-          placeholder="Ta filière (ex: Génie Numérique)"
-          required
-          className="champ"
-        />
-        <button type="submit" className="bouton bouton-primaire w-full">
-          Continuer
-        </button>
+        <div>
+            <label htmlFor="filiere" className="etiquette">Ta filière</label>
+            <input id="filiere" name="filiere" defaultValue={profile?.filiere ?? ''} placeholder="ex : Génie Numérique" required className="champ" />
+          </div>
+        <button type="submit" className="bouton bouton-primaire w-full">Continuer</button>
       </form>
-    </div>
+    </EspaceConnexion>
   )
 }

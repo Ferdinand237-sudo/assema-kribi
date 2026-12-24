@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Vide, Vignette } from '@/components/page'
+import { extraireTexte } from '@/lib/texte'
 import Reveal from '@/components/reveal'
-import ZoomableImage from '@/components/zoomable-image'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,29 +14,23 @@ export default async function PageProjets() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
-      <h1 className="mb-8 font-display text-3xl font-semibold text-encre">Projets réalisés</h1>
-
+    <Page>
+      <EnTete titre="Projets réalisés" />
       {projets && projets.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-3">
-          {projets.map((p: any, i: number) => {
-            const couverture = p.projet_medias?.[0]?.url
-            return (
-              <Reveal key={p.id} delayMs={i * 80}>
-                <a href={`/projets/${p.id}`} className="carte-interactive block h-full overflow-hidden rounded-lg border border-black/5 bg-white shadow-sm">
-                  {couverture && <ZoomableImage src={couverture} alt="" className="h-32 w-full object-cover" />}
-                  <div className="p-3">
-                    <h3 className="font-semibold text-encre">{p.titre}</h3>
-                    {p.description && <p className="mt-1 text-xs text-encre/60">{p.description.slice(0, 80)}</p>}
-                  </div>
-                </a>
-              </Reveal>
-            )
-          })}
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {projets.map((p: any, i: number) => (
+            <Reveal key={p.id} delayMs={(i % 3) * 80}>
+              <a href={`/projets/${p.id}`} className="carte-interactive">
+                <Vignette src={p.projet_medias?.[0]?.url} icone="projet" className="aspect-[4/3]" />
+                <h2 className="titre-carte mt-4">{p.titre}</h2>
+                {p.description && <p className="mt-1.5 line-clamp-3 text-encre/75">{extraireTexte(p.description, 160)}</p>}
+              </a>
+            </Reveal>
+          ))}
         </div>
       ) : (
-        <p className="text-sm text-encre/60">Aucun projet publié pour le moment.</p>
+        <Vide icone="projet">Aucun projet publié pour le moment.</Vide>
       )}
-    </div>
+    </Page>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import Icone from './icone'
 
 export default function ZoomableImage({
   src,
@@ -63,7 +64,16 @@ export default function ZoomableImage({
         src={src}
         alt={alt}
         className={`${className ?? ''} cursor-zoom-in`}
+        role="button"
+        tabIndex={0}
+        aria-label={alt ? `Agrandir la photo : ${alt}` : 'Agrandir la photo'}
         onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          setOuverte(true)
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return
           e.preventDefault()
           e.stopPropagation()
           setOuverte(true)
@@ -86,9 +96,9 @@ export default function ZoomableImage({
                 fermer()
               }}
               aria-label="Fermer"
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-2xl text-white transition-colors hover:bg-white/20"
+              className="absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/20"
             >
-              &times;
+              <Icone nom="fermer" />
             </button>
             <img
               src={src}
@@ -101,7 +111,7 @@ export default function ZoomableImage({
                 transform: `translateY(${decalageY}px)`,
                 transition: enGlissement ? 'none' : 'transform 200ms ease-out',
               }}
-              className="max-h-[90vh] max-w-full touch-none select-none rounded-lg object-contain"
+              className="max-h-[90vh] max-w-full touch-none select-none rounded-3xl object-contain"
             />
           </div>,
           document.body

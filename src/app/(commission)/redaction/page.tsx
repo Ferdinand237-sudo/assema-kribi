@@ -18,9 +18,9 @@ export default async function PageRedaction() {
 
   if (aucunAcces) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-10">
-        <h1 className="mb-2 text-2xl font-semibold text-encre">Espace rédaction</h1>
-        <p className="text-sm text-encre/70">
+      <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+        <h1 className="titre-section mb-2">Espace rédaction</h1>
+        <p className="text-encre/75">
           Tu n'es actuellement affecté à aucune commission ni rubrique Culture Mabi. Contacte le président ou l'administrateur.
         </p>
       </div>
@@ -28,8 +28,8 @@ export default async function PageRedaction() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="mb-6 text-2xl font-semibold text-encre">Espace rédaction</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <h1 className="titre-section mb-8">Espace rédaction</h1>
 
       <RedactionFil
         mesArticles={(mesArticles ?? []) as any}

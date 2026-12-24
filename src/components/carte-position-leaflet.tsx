@@ -6,11 +6,7 @@ import type { Map as LeafletMap } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-})
+const REPERE = L.divIcon({ className: 'repere-village', iconSize: [28, 28], popupAnchor: [0, -12] })
 
 // Centre par défaut : Kribi, ancrage géographique de l'association.
 const CENTRE_KRIBI: [number, number] = [2.95, 9.9096]
@@ -56,29 +52,31 @@ export default function CartePositionLeaflet({
             step="any"
             inputMode="decimal"
             placeholder="Latitude"
+            aria-label="Latitude"
             value={position?.[0] ?? ''}
             onChange={(e) => {
               const lat = parseFloat(e.target.value)
               if (!Number.isNaN(lat)) definirPosition(lat, position?.[1] ?? CENTRE_KRIBI[1], true)
             }}
-            className="champ !py-1.5 text-sm"
+            className="champ"
           />
           <input
             type="number"
             step="any"
             inputMode="decimal"
             placeholder="Longitude"
+            aria-label="Longitude"
             value={position?.[1] ?? ''}
             onChange={(e) => {
               const lng = parseFloat(e.target.value)
               if (!Number.isNaN(lng)) definirPosition(position?.[0] ?? CENTRE_KRIBI[0], lng, true)
             }}
-            className="champ !py-1.5 text-sm"
+            className="champ"
           />
         </div>
       )}
 
-      <div className="cadre aspect-[4/3] w-full overflow-hidden border border-black/5 shadow-sm sm:aspect-[16/9]">
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] sm:aspect-[16/9]">
         <MapContainer
           ref={mapRef}
           center={position ?? CENTRE_KRIBI}
@@ -90,21 +88,21 @@ export default function CartePositionLeaflet({
         >
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           {modifiable && <ZoomControl position="bottomright" />}
-          {position && <Marker position={position} />}
+          {position && <Marker icon={REPERE} position={position} />}
           {modifiable && <GestionnaireClic onClick={(lat, lng) => definirPosition(lat, lng)} />}
         </MapContainer>
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-encre/40">
         <span>
-          {modifiable && !position && 'Clique sur la carte, ou saisis les coordonnées'}
+          {modifiable && !position && 'Clique sur la carte, ou saisis les coordonnées. '}
           {'© '}
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:underline">
             OpenStreetMap
           </a>
         </span>
         {modifiable && position && (
-          <button type="button" onClick={() => setPosition(null)} className="font-medium text-primaire hover:underline">
+          <button type="button" onClick={() => setPosition(null)} className="action">
             Retirer
           </button>
         )}

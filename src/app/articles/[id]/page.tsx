@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { Page, Retour } from '@/components/page'
 import { notFound } from 'next/navigation'
 import ContenuFormatte from '@/components/contenu-formatte'
 import ZoomableImage from '@/components/zoomable-image'
@@ -14,9 +15,9 @@ const LABELS_CATEGORIE: Record<string, string> = {
 }
 
 const RETOUR: Record<string, { href: string; label: string }> = {
-  culture_contes: { href: '/culture-mabi/contes', label: '← Contes & légendes Mabi' },
-  culture_culinaire: { href: '/culture-mabi/culinaire', label: '← Arts culinaires Mabi' },
-  commission: { href: '/', label: "← Retour à l'accueil" },
+  culture_contes: { href: '/culture-mabi/contes', label: 'Contes & légendes Mabi' },
+  culture_culinaire: { href: '/culture-mabi/culinaire', label: 'Arts culinaires Mabi' },
+  commission: { href: '/', label: "Retour à l'accueil" },
 }
 
 export async function generateMetadata({
@@ -72,27 +73,26 @@ export default async function PageArticle({
   const retour = RETOUR[article.categorie] ?? RETOUR.commission
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
-      <a href={retour.href} className="text-xs font-medium text-primaire hover:underline">{retour.label}</a>
+    <Page largeur="texte">
+      <Retour href={retour.href}>{retour.label}</Retour>
+      <article>
+        <h1 className="titre-page">{article.title}</h1>
+        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-encre/75">
+          <span className="font-medium text-primaire-fonce">{source}</span>
+          <span>Par {(article.profiles as any)?.first_name} {(article.profiles as any)?.last_name}</span>
+          {article.published_at && <span>{new Date(article.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+        </p>
+        {article.cover_image_url && (
+          <ZoomableImage src={article.cover_image_url} alt="" className="mt-8 aspect-[16/9] w-full rounded-[2rem] object-cover" />
+        )}
+        <div className="mt-8 text-lg">
+          <ContenuFormatte texte={article.content} />
+        </div>
+      </article>
 
-      <p className="mb-1 mt-4 text-center font-mono text-xs font-medium uppercase tracking-wide text-primaire">{source}</p>
-      <h1 className="mb-2 text-center font-display text-3xl font-semibold text-encre">{article.title}</h1>
-      <p className="mb-6 text-center text-xs text-encre/50">
-        Par {(article.profiles as any)?.first_name} {(article.profiles as any)?.last_name}
-        {article.published_at && ` — ${new Date(article.published_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`}
-      </p>
-
-      {article.cover_image_url && (
-        <ZoomableImage src={article.cover_image_url} alt="" className="mb-6 h-64 w-full rounded-lg object-cover" />
-      )}
-
-      <div className="text-justify">
-        <ContenuFormatte texte={article.content} />
-      </div>
-
-      <div className="mt-8 border-t border-black/10 pt-4">
+      <div className="mt-12 border-t border-trait pt-6">
         <BoutonsPartage url={`${process.env.NEXT_PUBLIC_SITE_URL}/articles/${article.id}`} titre={article.title} />
       </div>
-    </div>
+    </Page>
   )
 }

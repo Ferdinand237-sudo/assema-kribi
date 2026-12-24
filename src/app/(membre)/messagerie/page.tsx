@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import ZoomableImage from '@/components/zoomable-image'
+import { EnTete, Page, Portrait, Vide } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,54 +53,31 @@ export default async function PageMessagerie() {
     .sort((a, b) => new Date(b.dernierMessage.created_at).getTime() - new Date(a.dernierMessage.created_at).getTime())
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)]">
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-        <h1 className="mb-6 text-2xl font-semibold text-encre">Messagerie</h1>
-
-        {conversations.length > 0 ? (
-          <div className="space-y-2">
-            {conversations.map((c) => (
-              <a
-                key={c.id}
-                href={`/messagerie/${c.id}`}
-                className={`carte-interactive flex items-center gap-3 rounded-xl border p-3 sm:p-4 ${
-                  c.nonLus > 0 ? 'border-primaire/25 bg-white' : 'border-black/5 bg-white/70'
-                }`}
-              >
-                <div className="relative flex-shrink-0">
-                  {c.profil?.avatar_url ? (
-                    <ZoomableImage src={c.profil.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" />
-                  ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-fond-clair font-display text-lg text-primaire">
-                      {c.profil?.first_name?.[0]}
-                    </div>
-                  )}
+    <Page largeur="texte">
+      <EnTete titre="Messagerie" />
+      {conversations.length > 0 ? (
+        <div className="space-y-3">
+          {conversations.map((c) => (
+            <a key={c.id} href={`/messagerie/${c.id}`} className={`ligne-interactive ${c.nonLus > 0 ? '!bg-fond-clair' : ''}`}>
+              <Portrait src={c.profil?.avatar_url} nom={c.profil?.first_name} className="h-14 w-14 !bg-white text-xl" />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-lg font-semibold">{c.profil?.first_name} {c.profil?.last_name}</span>
+                  <span className="flex-shrink-0 text-sm text-encre/75">{formaterDateConversation(c.dernierMessage.created_at)}</span>
+                </span>
+                <span className="flex items-center justify-between gap-3">
+                  <span className={`truncate ${c.nonLus > 0 ? 'font-medium' : 'text-encre/75'}`}>{c.dernierMessage.content}</span>
                   {c.nonLus > 0 && (
-                    <span className="pastille-vivante absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primaire px-1 text-[11px] font-medium text-white ring-2 ring-white">
-                      {c.nonLus}
-                    </span>
+                    <span className="pastille pastille-vivante flex-shrink-0" aria-label={`${c.nonLus} non lu${c.nonLus > 1 ? 's' : ''}`}>{c.nonLus}</span>
                   )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <p className="truncate font-medium text-encre">{c.profil?.first_name} {c.profil?.last_name}</p>
-                    <span className="flex-shrink-0 font-mono text-[11px] text-encre/40">
-                      {formaterDateConversation(c.dernierMessage.created_at)}
-                    </span>
-                  </div>
-                  <p className={`truncate text-sm ${c.nonLus > 0 ? 'font-medium text-encre/85' : 'text-encre/55'}`}>
-                    {c.dernierMessage.content}
-                  </p>
-                </div>
-              </a>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-encre/60">
-            Aucune conversation pour le moment. Va sur le profil d'un membre pour lui envoyer un message.
-          </p>
-        )}
-      </div>
-    </div>
+                </span>
+              </span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <Vide icone="bulle">Aucune conversation pour le moment. Va sur le profil d'un membre pour lui envoyer un message.</Vide>
+      )}
+    </Page>
   )
 }

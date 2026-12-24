@@ -46,12 +46,10 @@ export default function MessagerieFil({
           return (
             <div key={m.id} className={`flex ${estMoi ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
-                  estMoi ? 'rounded-br-md bg-primaire text-white' : 'rounded-bl-md bg-white text-encre'
-                } ${m.id.startsWith('temp-') ? 'opacity-60' : ''}`}
+                className={`bulle ${estMoi ? 'bulle-moi' : 'bulle-autre'} ${m.id.startsWith('temp-') ? 'opacity-60' : ''}`}
               >
                 <p className="whitespace-pre-wrap break-words">{m.content}</p>
-                <p className={`mt-1 text-right font-mono text-[10px] ${estMoi ? 'text-white/60' : 'text-encre/35'}`}>
+                <p className={`mt-1 text-right text-sm ${estMoi ? 'text-white/85' : 'text-encre/70'}`}>
                   {new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
@@ -59,15 +57,16 @@ export default function MessagerieFil({
           )
         })}
         {messagesOptimistes.length === 0 && (
-          <p className="text-sm text-encre/60">Aucun message pour l'instant. Lance la conversation !</p>
+          <p className="py-10 text-center text-encre/75">Aucun message pour l'instant. Lance la conversation !</p>
         )}
       </div>
 
-      <form ref={formRef} action={envoyerAvecOptimisme} className="flex items-end gap-2 border-t border-black/10 pt-3">
+      <form ref={formRef} action={envoyerAvecOptimisme} className="flex items-end gap-2 border-t border-trait pt-3">
         <input type="hidden" name="receiverId" value={autreId} />
         <textarea
           name="content"
-          placeholder="Écris ton message... (retour à la ligne autorisé)"
+          placeholder="Écris ton message"
+          aria-label="Ton message"
           required
           rows={2}
           className="champ max-h-32 flex-1 resize-none"

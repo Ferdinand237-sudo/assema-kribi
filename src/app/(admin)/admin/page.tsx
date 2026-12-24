@@ -1,4 +1,6 @@
 import { requireAdminOuPresident } from '@/lib/auth/guards'
+import Icone from '@/components/icone'
+import { EnTete, Page } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,33 +60,33 @@ export default async function PageAdminDashboard() {
   ]
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="mb-1 font-display text-2xl font-semibold text-encre sm:text-3xl">
-        Espace {profile.role === 'admin' ? 'Administrateur' : 'Président'}
-      </h1>
-      <p className="mb-8 text-sm text-encre/60">
-        Connecté en tant que {profile.first_name} {profile.last_name}
-      </p>
+    <Page largeur="moyenne">
+      <EnTete
+        titre={`Espace ${profile.role === 'admin' ? 'administrateur' : 'président'}`}
+        intro={`Connecté en tant que ${profile.first_name} ${profile.last_name}`}
+      />
 
-      <h2 className="mb-3 font-display text-lg font-semibold text-encre">Statistiques du site</h2>
-      <div className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {statistiques.map((s) => (
-          <div key={s.label} className="cadre border border-black/5 bg-white p-4 pt-5 shadow-sm">
-            <p className={`font-display text-2xl font-semibold ${s.alerte ? 'text-attente' : 'text-primaire'}`}>{s.valeur}</p>
-            <p className="text-xs text-encre/60">{s.label}</p>
-          </div>
-        ))}
-      </div>
-
-      <h2 className="mb-3 font-display text-lg font-semibold text-encre">Gestion</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="mb-14 grid gap-3 sm:grid-cols-2">
         {LIENS.map((l) => (
-          <a key={l.href} href={l.href} className="carte-interactive block border border-black/5 bg-white p-4 shadow-sm">
-            <h3 className="font-semibold text-encre">{l.titre}</h3>
-            <p className="text-sm text-encre/60">{l.description}</p>
+          <a key={l.href} href={l.href} className="ligne-interactive justify-between">
+            <span className="min-w-0">
+              <span className="titre-carte block">{l.titre}</span>
+              <span className="mt-1 block text-encre/75">{l.description}</span>
+            </span>
+            <Icone nom="suite" className="h-5 w-5 text-primaire-fonce" />
           </a>
         ))}
       </div>
-    </div>
+
+      <h2 className="titre-section mb-4">Statistiques du site</h2>
+      <dl className="grid gap-x-12 sm:grid-cols-2">
+        {statistiques.map((s) => (
+          <div key={s.label} className="flex items-center justify-between gap-4 border-b border-trait py-3">
+            <dt>{s.label}</dt>
+            <dd className={`font-display text-2xl font-semibold ${s.alerte ? 'rounded-full bg-soleil px-4' : ''}`}>{s.valeur}</dd>
+          </div>
+        ))}
+      </dl>
+    </Page>
   )
 }

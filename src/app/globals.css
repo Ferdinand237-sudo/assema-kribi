@@ -1,131 +1,212 @@
 @import "tailwindcss";
 
 :root {
+  /* Palette validée par l'association, tirée du blason */
   --couleur-primaire: #2E9BE0;
-  --couleur-primaire-fonce: #1E7DBE;
+  /* Même bleu, assez foncé pour porter ou écrire du texte lisible */
+  --couleur-primaire-fonce: #17689F;
   --couleur-fond-clair: #E8F3FB;
   --couleur-blanc: #FFFFFF;
   --couleur-encre: #16233F;
   --couleur-succes: #15803D;
-  --couleur-erreur: #DC2626;
+  --couleur-erreur: #C62222;
   --couleur-attente: #CA8A04;
-  /* Blanc cassé, très légèrement jaunâtre — fond du site */
-  --couleur-fond-casse: #FAF6EC;
-
-  --background: var(--couleur-fond-casse);
-  --foreground: var(--couleur-encre);
+  /* Le soleil du blason : décor et mises en avant, jamais un bouton */
+  --couleur-soleil: #FFC83D;
+  --couleur-soleil-fonce: #F2994A;
+  --couleur-trait: #D5E1EB;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--couleur-blanc);
+  --color-foreground: var(--couleur-encre);
+  --color-primaire: var(--couleur-primaire);
+  --color-primaire-fonce: var(--couleur-primaire-fonce);
+  --color-fond-clair: var(--couleur-fond-clair);
+  --color-blanc: var(--couleur-blanc);
+  --color-encre: var(--couleur-encre);
+  --color-succes: var(--couleur-succes);
+  --color-erreur: var(--couleur-erreur);
+  --color-attente: var(--couleur-attente);
+  --color-soleil: var(--couleur-soleil);
+  --color-trait: var(--couleur-trait);
 
-  --color-primaire: #2E9BE0;
-  --color-primaire-fonce: #1E7DBE;
-  --color-fond-clair: #E8F3FB;
-  --color-blanc: #FFFFFF;
-  --color-encre: #16233F;
-  --color-succes: #15803D;
-  --color-erreur: #DC2626;
-  --color-attente: #CA8A04;
-  --color-fond-casse: #FAF6EC;
-
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-titre);
   --font-sans: var(--font-work-sans);
-  --font-mono: var(--font-plex-mono);
+}
+
+html {
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--couleur-blanc);
+  color: var(--couleur-encre);
+  font-family: var(--font-work-sans), Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+button, summary, select, label {
+  cursor: pointer;
 }
 
 /* Focus clavier visible et cohérent sur tout le site */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--couleur-primaire);
-  outline-offset: 2px;
-  border-radius: 4px;
+:focus-visible {
+  outline: 3px solid var(--couleur-primaire);
+  outline-offset: 3px;
 }
 
 @layer components {
+  .titre-page {
+    font-family: var(--font-titre);
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .titre-section {
+    font-family: var(--font-titre);
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  .titre-carte {
+    overflow-wrap: anywhere;
+    font-family: var(--font-titre);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  /* Navigation */
+  .nav-lien {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0 0.55rem;
+    white-space: nowrap;
+    transition: background-color 150ms ease-out;
+  }
+  .nav-lien:hover {
+    background: var(--couleur-fond-clair);
+  }
+  .nav-actif {
+    background: var(--couleur-fond-clair);
+    font-weight: 500;
+    color: var(--couleur-primaire-fonce);
+  }
+  .pied-lien {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+  .pied-lien:hover {
+    color: var(--couleur-soleil);
+  }
+
   /* Champs de formulaire harmonisés */
+  .etiquette {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
   .champ {
     width: 100%;
-    border-radius: 0.5rem;
-    border: 1px solid #D1D9E0;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 3rem;
+    border-radius: 1rem;
+    border: 1px solid #8CA0B5;
     background: var(--couleur-blanc);
-    padding: 0.6rem 0.8rem;
-    font-size: 0.95rem;
+    padding: 0.65rem 1rem;
+    font-size: 1rem;
     color: var(--couleur-encre);
     transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
   }
+  textarea.champ {
+    border-radius: 1.25rem;
+  }
   .champ::placeholder {
-    color: #8A94A6;
+    color: #5F6B80;
   }
   .champ:focus {
     outline: none;
-    border-color: var(--couleur-primaire);
-    box-shadow: 0 0 0 3px rgb(46 155 224 / 0.18);
+    border-color: var(--couleur-primaire-fonce);
+    box-shadow: 0 0 0 3px rgb(46 155 224 / 0.3);
   }
   .champ:disabled {
     background: #F3F5F7;
-    color: #9AA3B2;
+    color: #5F6B80;
     cursor: not-allowed;
   }
 
-  /* Sélecteur de fichier (ajout de photos/médias) : le bouton natif du navigateur est
-     transformé en bouton bleu de la marque pour que l'action "ajouter une image" saute aux yeux. */
+  /* Choix à cocher : toute la ligne se touche */
+  .choix {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    height: 1.25rem;
+    width: 1.25rem;
+    flex-shrink: 0;
+    accent-color: var(--couleur-primaire-fonce);
+  }
+
   .champ-fichier {
     display: block;
     width: 100%;
-    font-size: 0.85rem;
-    color: var(--couleur-encre);
+    min-width: 0;
+    font-size: 0.95rem;
   }
   .champ-fichier::file-selector-button {
     margin-right: 0.75rem;
     border: none;
-    border-radius: 0.5rem;
-    background: var(--couleur-primaire);
+    border-radius: 999px;
+    background: var(--couleur-encre);
     color: var(--couleur-blanc);
-    padding: 0.5rem 0.9rem;
-    font-size: 0.85rem;
+    padding: 0.65rem 1.1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 150ms ease-out;
-  }
-  .champ-fichier::file-selector-button:hover {
-    background: var(--couleur-primaire-fonce);
   }
 
   /* Boutons */
   .bouton {
     display: inline-flex;
+    min-height: 3rem;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    border-radius: 0.5rem;
-    padding: 0.55rem 1.1rem;
-    font-size: 0.95rem;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.6rem 1.5rem;
     font-weight: 500;
-    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
-    white-space: nowrap;
+    text-align: center;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
   }
   .bouton:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
+  .bouton-petit {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+  }
   .bouton-primaire {
-    background: var(--couleur-primaire);
+    background: var(--couleur-primaire-fonce);
     color: var(--couleur-blanc);
   }
   .bouton-primaire:hover:not(:disabled) {
-    background: var(--couleur-primaire-fonce);
+    background: #0F5385;
   }
   .bouton-succes {
     background: var(--couleur-succes);
@@ -135,72 +216,141 @@ select:focus-visible,
     background: #116631;
   }
   .bouton-secondaire {
-    background: transparent;
-    color: var(--couleur-encre);
-    border: 1px solid #D1D9E0;
+    background: var(--couleur-fond-clair);
+    color: var(--couleur-primaire-fonce);
   }
   .bouton-secondaire:hover:not(:disabled) {
-    background: #F3F5F7;
-    border-color: #B8C2CE;
+    background: #D3E8F7;
+  }
+  .cadre .bouton-secondaire,
+  .bouton-blanc {
+    background: var(--couleur-blanc);
+    color: var(--couleur-encre);
+  }
+  .cadre .bouton-secondaire:hover:not(:disabled),
+  .bouton-blanc:hover {
+    background: #DCEDF9;
+  }
+  .bouton-encre {
+    background: var(--couleur-encre);
+    color: var(--couleur-blanc);
+  }
+  .bouton-encre:hover {
+    background: #263A63;
   }
   .bouton-danger {
-    background: transparent;
+    background: #FDECEC;
     color: var(--couleur-erreur);
   }
   .bouton-danger:hover:not(:disabled) {
-    background: #FEF2F2;
+    background: #FAD9D9;
+  }
+
+  /* Petites actions en texte (Modifier, Retirer...) : discrètes, mais faciles à toucher */
+  .action {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 500;
+    color: var(--couleur-primaire-fonce);
+    text-align: left;
+  }
+  .action:hover {
+    text-decoration: underline;
+  }
+  .action-danger {
+    color: var(--couleur-erreur);
   }
 
   /* Badges de statut */
   .badge-statut {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: 0.3rem;
-    border-radius: 9999px;
-    padding: 0.15rem 0.65rem;
-    font-size: 0.75rem;
+    border-radius: 999px;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.875rem;
     font-weight: 500;
   }
   .badge-attente {
-    background: #FEF3C7;
-    color: #92660A;
+    background: #FEF0C3;
+    color: #7A5200;
   }
   .badge-succes {
-    background: #DCFCE7;
-    color: var(--couleur-succes);
+    background: #DDF5E5;
+    color: #11642F;
   }
   .badge-erreur {
-    background: #FEE2E2;
-    color: var(--couleur-erreur);
+    background: #FDE4E4;
+    color: #A81B1B;
   }
   .badge-neutre {
-    background: #EEF1F5;
-    color: #4B5565;
+    background: var(--couleur-fond-clair);
+    color: var(--couleur-encre);
+  }
+  .cadre .badge-neutre {
+    background: var(--couleur-blanc);
+  }
+  .pastille {
+    display: inline-flex;
+    height: 1.5rem;
+    min-width: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--couleur-soleil);
+    padding: 0 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--couleur-encre);
   }
 
-  /* Forme signature des blocs d'information : coin adouci asymétrique plutôt qu'un
-     rectangle arrondi générique, pour donner une identité visuelle propre au site.
-     La lisière est une vraie bordure gauche (pas un rectangle plaqué en ::before) :
-     elle épouse donc naturellement les coins arrondis du cadre. */
-  .carte-interactive,
+  /* Bloc posé : formulaires, fiches, réglages */
   .cadre {
-    border-radius: 22px 22px 22px 6px !important;
-    border-left-width: 3px !important;
-    border-left-color: var(--couleur-primaire) !important;
+    min-width: 0;
+    border-radius: 1.75rem;
+    background: color-mix(in srgb, var(--couleur-fond-clair) 62%, white);
+    padding: 1.25rem;
   }
-
-  /* Cartes cliquables réactives au survol (voir section 3.3 des instructions design) */
-  .carte-interactive {
-    transition: transform 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
-  }
-  @media (hover: hover) {
-    .carte-interactive:hover {
-      transform: translateY(-4px) rotate(-0.3deg);
-      box-shadow: 0 12px 24px -12px rgb(22 35 63 / 0.18);
-      border-color: rgb(46 155 224 / 0.3);
+  @media (min-width: 640px) {
+    .cadre {
+      padding: 1.75rem;
     }
   }
 
+  /* Image d'une carte : elle s'approche doucement au survol */
+  .vignette {
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background: var(--couleur-fond-clair);
+  }
+  .vignette img {
+    transition: transform 400ms ease-out;
+  }
+  .carte-interactive {
+    display: block;
+  }
+  @media (hover: hover) {
+    .carte-interactive:hover .vignette img {
+      transform: scale(1.04);
+    }
+    .carte-interactive:hover :is(h2, h3, .titre-carte) {
+      color: var(--couleur-primaire-fonce);
+    }
+  }
+  .ligne-interactive {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 1.75rem;
+    background: color-mix(in srgb, var(--couleur-fond-clair) 62%, white);
+    padding: 1.1rem 1.25rem;
+    transition: background-color 150ms ease-out;
+  }
+  .ligne-interactive:hover {
+    background: #DCEDF9;
+  }
 
   /* Bouton d'envoi en forme de flèche (voir messagerie) */
   .bouton-fleche {
@@ -208,23 +358,47 @@ select:focus-visible,
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    height: 2.65rem;
-    width: 2.65rem;
+    height: 3rem;
+    width: 3rem;
     border-radius: 9999px;
-    background: var(--couleur-primaire);
+    background: var(--couleur-primaire-fonce);
     color: var(--couleur-blanc);
-    transition: background-color 150ms ease-out, transform 150ms ease-out;
+    transition: background-color 150ms ease-out;
   }
   .bouton-fleche:hover:not(:disabled) {
-    background: var(--couleur-primaire-fonce);
-    transform: translateY(-2px);
-  }
-  .bouton-fleche:active:not(:disabled) {
-    transform: translateY(0);
+    background: #0F5385;
   }
   .bouton-fleche:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* Bulles de conversation */
+  .bulle {
+    max-width: min(82%, 34rem);
+    border-radius: 1.5rem;
+    padding: 0.7rem 1.1rem;
+  }
+  .bulle-moi {
+    border-bottom-right-radius: 0.4rem;
+    background: var(--couleur-primaire-fonce);
+    color: var(--couleur-blanc);
+  }
+  .bulle-autre {
+    border-bottom-left-radius: 0.4rem;
+    background: var(--couleur-fond-clair);
+  }
+
+  /* Repères de la carte des villages */
+  .repere-village {
+    border-radius: 999px;
+    border: 4px solid var(--couleur-blanc);
+    background: var(--couleur-primaire-fonce);
+    box-shadow: 0 4px 12px rgb(22 35 63 / 0.35);
+  }
+  .leaflet-container {
+    z-index: 0;
+    font: inherit;
   }
 
   /* Rendu typographique partagé entre l'éditeur riche (Tiptap) et l'affichage final
@@ -232,30 +406,30 @@ select:focus-visible,
      mise en forme publiée. */
   .contenu-riche {
     color: var(--couleur-encre);
-    line-height: 1.65;
+    line-height: 1.7;
   }
   .contenu-riche p {
     margin: 0.6rem 0;
   }
   .contenu-riche h1 {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-family: var(--font-titre);
+    font-size: 1.75rem;
     font-weight: 600;
-    color: var(--couleur-primaire);
+    color: var(--couleur-encre);
     margin: 1.1rem 0 0.5rem;
   }
   .contenu-riche h2 {
-    font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-family: var(--font-titre);
+    font-size: 1.4rem;
     font-weight: 600;
-    color: var(--couleur-primaire);
+    color: var(--couleur-encre);
     margin: 1rem 0 0.5rem;
   }
   .contenu-riche h3 {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
+    font-family: var(--font-titre);
+    font-size: 1.2rem;
     font-weight: 600;
-    color: var(--couleur-primaire);
+    color: var(--couleur-encre);
     margin: 0.9rem 0 0.4rem;
   }
   .contenu-riche strong {
@@ -282,14 +456,13 @@ select:focus-visible,
     margin: 0;
   }
   .contenu-riche blockquote {
-    border-left: 3px solid var(--couleur-primaire);
-    padding-left: 1rem;
-    margin: 0.75rem 0;
-    font-style: italic;
-    color: rgb(22 35 63 / 0.7);
+    border-radius: 1.5rem;
+    background: var(--couleur-fond-clair);
+    padding: 0.75rem 1.5rem;
+    margin: 1.25rem 0;
   }
   .contenu-riche a {
-    color: var(--couleur-primaire);
+    color: var(--couleur-primaire-fonce);
     text-decoration: underline;
   }
   .contenu-riche hr {
@@ -300,7 +473,7 @@ select:focus-visible,
   .contenu-riche img {
     max-width: 100%;
     height: auto;
-    border-radius: 12px;
+    border-radius: 1.5rem;
     margin: 1rem 0;
     display: block;
   }
@@ -311,7 +484,7 @@ select:focus-visible,
     content: attr(data-placeholder);
     float: left;
     height: 0;
-    color: #9AA3B2;
+    color: #5F6B80;
     pointer-events: none;
   }
 
@@ -336,6 +509,16 @@ select:focus-visible,
     animation: arrivee-douce 600ms ease-out forwards;
   }
 
+  /* Au même moment, le soleil se lève et la toque est lancée : une seule fois. */
+  .scene-soleil {
+    animation: lever-soleil 1100ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .scene-toque {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lancer-toque 900ms cubic-bezier(0.2, 0.9, 0.3, 1) 200ms backwards;
+  }
+
   /* Transition douce pour les confirmations d'action (voir section 3.4) */
   .confirmation-douce {
     animation: confirmation-douce 350ms ease-out;
@@ -355,6 +538,19 @@ select:focus-visible,
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes lever-soleil {
+  from {
+    transform: translateY(150px);
+  }
+}
+
+@keyframes lancer-toque {
+  from {
+    opacity: 0;
+    transform: translateY(120px) rotate(-24deg);
   }
 }
 
@@ -390,8 +586,12 @@ select:focus-visible,
     opacity: 1;
     transform: none;
   }
-  .carte-interactive:hover {
+  .carte-interactive:hover .vignette img {
     transform: none;
+  }
+  .scene-soleil,
+  .scene-toque {
+    animation: none;
   }
   .pastille-vivante,
   .confirmation-douce {

@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Portrait, TitreSection, Vide, Vignette } from '@/components/page'
+import Icone from '@/components/icone'
 import Reveal from '@/components/reveal'
-import ZoomableImage from '@/components/zoomable-image'
 import { extraireTexte } from '@/lib/texte'
 import type { Metadata } from 'next'
 
@@ -26,54 +27,57 @@ export default async function PagePartenaires() {
   ])
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12">
-      <h1 className="mb-8 font-display text-3xl font-semibold text-encre">Nos partenaires</h1>
-
+    <Page>
+      <EnTete titre="Nos partenaires" />
       {partenaires && partenaires.length > 0 ? (
-        <div className="mb-12 grid gap-6 sm:grid-cols-3">
-          {partenaires.map((p, i) => (
-            <Reveal key={p.id} delayMs={i * 80}>
-              <a
-                href={p.lien ?? '#'}
-                target={p.lien ? '_blank' : undefined}
-                rel="noopener noreferrer"
-                className="carte-interactive block h-full rounded-lg border border-black/5 bg-white p-4 text-center shadow-sm"
-              >
-                {p.logo_url && <img src={p.logo_url} alt={p.nom} className="mx-auto mb-3 h-16 object-contain" />}
-                <p className="font-semibold text-encre">{p.nom}</p>
-                {p.description && <p className="mt-1 text-xs text-encre/60">{p.description}</p>}
-              </a>
-            </Reveal>
-          ))}
+        <div className="mb-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {partenaires.map((p, i) => {
+            const contenu = (
+              <>
+                {p.logo_url ? (
+                  <img src={p.logo_url} alt="" className="h-20 w-20 flex-shrink-0 rounded-2xl bg-white object-contain p-2" />
+                ) : (
+                  <Portrait nom={p.nom} className="h-20 w-20 !bg-white text-3xl" />
+                )}
+                <span className="min-w-0">
+                  <span className="titre-carte flex items-center gap-2">
+                    {p.nom}
+                    {p.lien && <Icone nom="externe" className="h-4 w-4 text-primaire-fonce" />}
+                  </span>
+                  {p.description && <span className="mt-1 block text-encre/75">{p.description}</span>}
+                </span>
+              </>
+            )
+            return (
+              <Reveal key={p.id} delayMs={(i % 3) * 80}>
+                {p.lien ? (
+                  <a href={p.lien} target="_blank" rel="noopener noreferrer" className="ligne-interactive h-full">{contenu}</a>
+                ) : (
+                  <div className="ligne-interactive h-full hover:!bg-fond-clair/60">{contenu}</div>
+                )}
+              </Reveal>
+            )
+          })}
         </div>
       ) : (
-        <p className="mb-12 text-sm text-encre/60">Aucun partenaire à afficher pour le moment.</p>
+        <div className="mb-20"><Vide icone="partenaire">Aucun partenaire à afficher pour le moment.</Vide></div>
       )}
 
       {annonces && annonces.length > 0 && (
         <section>
-          <h2 className="mb-4 font-display text-xl font-semibold text-encre">Actualités de nos partenaires</h2>
-          <div className="space-y-4">
+          <TitreSection titre="Actualités de nos partenaires" />
+          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {annonces.map((a: any) => (
-              <a
-                key={a.id}
-                href={`/partenaires/annonces/${a.id}`}
-                className="carte-interactive flex gap-4 border border-black/5 bg-white p-4 shadow-sm"
-              >
-                {a.image_url && (
-                  <ZoomableImage src={a.image_url} alt="" className="h-20 w-20 flex-shrink-0 rounded-lg object-cover" />
-                )}
-                <div className="min-w-0">
-                  <p className="font-mono text-xs uppercase tracking-wide text-primaire">{a.partenaires?.nom}</p>
-                  <h3 className="font-semibold text-encre">{a.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-encre/70">{extraireTexte(a.content, 160)}</p>
-                  <p className="mt-2 text-xs font-medium text-primaire">Lire l'article →</p>
-                </div>
+              <a key={a.id} href={`/partenaires/annonces/${a.id}`} className="carte-interactive">
+                <Vignette src={a.image_url} icone="partenaire" className="aspect-[4/3]" />
+                <h3 className="titre-carte mt-4">{a.title}</h3>
+                <p className="mt-1.5 line-clamp-2 text-encre/75">{extraireTexte(a.content, 160)}</p>
+                <p className="mt-2 font-medium text-primaire-fonce">{a.partenaires?.nom}</p>
               </a>
             ))}
           </div>
         </section>
       )}
-    </div>
+    </Page>
   )
 }

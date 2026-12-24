@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import { repondreSujet } from '../../actions'
 import ForumFil from '@/components/forum-fil'
+import { EnTete, Page } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,21 +37,18 @@ export default async function PageSujet({
   }
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)]">
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <a href={`/forum/${categoryId}`} className="text-xs font-medium text-primaire hover:underline">← Retour à la catégorie</a>
-        <h1 className="mb-1 mt-2 text-2xl font-semibold text-encre">{sujet.title}</h1>
-        <p className="mb-6 text-xs text-encre/50">
-          Lancé par {(sujet.profiles as any)?.first_name} {(sujet.profiles as any)?.last_name}
-        </p>
-
-        <ForumFil
-          messages={(messages ?? []) as any}
-          topicId={topicId}
-          categoryId={categoryId}
-          repondreSujet={repondreSujet}
-        />
-      </div>
-    </div>
+    <Page largeur="texte">
+      <EnTete
+        titre={sujet.title}
+        intro={`Lancé par ${(sujet.profiles as any)?.first_name} ${(sujet.profiles as any)?.last_name}`}
+        retour={{ href: `/forum/${categoryId}`, label: 'Retour à la catégorie' }}
+      />
+      <ForumFil
+        messages={(messages ?? []) as any}
+        topicId={topicId}
+        categoryId={categoryId}
+        repondreSujet={repondreSujet}
+      />
+    </Page>
   )
 }

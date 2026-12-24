@@ -2,6 +2,7 @@ import { requireAdminOuPresident } from '@/lib/auth/guards'
 import { creerCommission, modifierCommission, supprimerCommission, ajouterMembreCommission, retirerMembreCommission } from './actions'
 import BoutonConfirmation from '@/components/bouton-confirmation'
 import BoutonEnvoi from '@/components/bouton-envoi'
+import { Alerte, Retour } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,16 +23,22 @@ export default async function PageAdminCommissions({
   ])
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <a href="/admin" className="text-xs font-medium text-primaire hover:underline">← Tableau de bord</a>
-      <h1 className="mb-6 mt-2 font-display text-2xl font-semibold text-encre sm:text-3xl">Gestion des commissions</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <Retour href="/admin">Tableau de bord</Retour>
+      <h1 className="titre-section mb-8">Gestion des commissions</h1>
 
-      {erreur && <p className="confirmation-douce badge-erreur mb-4 block w-fit rounded-lg px-4 py-3 text-sm">{erreur}</p>}
+      {erreur && <Alerte type="erreur">{erreur}</Alerte>}
 
-      <form action={creerCommission} className="cadre mb-8 space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
-        <h2 className="font-semibold text-encre">Créer une commission</h2>
-        <input name="nom" placeholder="Nom de la commission" required className="champ" />
-        <textarea name="description" placeholder="Rôle et missions" rows={2} className="champ" />
+      <form action={creerCommission} className="cadre mb-12 space-y-4">
+        <h2 className="titre-carte">Créer une commission</h2>
+        <label className="block">
+          <span className="etiquette">Nom de la commission</span>
+          <input name="nom" required className="champ" />
+        </label>
+        <label className="block">
+          <span className="etiquette">Rôle et missions</span>
+          <textarea name="description" rows={2} className="champ" />
+        </label>
         <button type="submit" className="bouton bouton-primaire">
           Créer
         </button>
@@ -39,40 +46,40 @@ export default async function PageAdminCommissions({
 
       <div className="space-y-6">
         {commissions?.map((c) => (
-          <div key={c.id} className="cadre border border-black/5 bg-white p-4 pt-5 shadow-sm">
+          <div key={c.id} className="cadre">
             <div className="mb-1 flex items-start justify-between gap-2">
-              <h3 className="font-semibold text-encre">{c.nom}</h3>
+              <h3 className="titre-carte">{c.nom}</h3>
               <form action={supprimerCommission}>
                 <input type="hidden" name="id" value={c.id} />
-                <BoutonConfirmation message={`Supprimer la commission "${c.nom}" ?`} className="flex-shrink-0 text-xs text-erreur hover:underline">
+                <BoutonConfirmation message={`Supprimer la commission "${c.nom}" ?`} className="action action-danger flex-shrink-0">
                   Supprimer
                 </BoutonConfirmation>
               </form>
             </div>
-            <p className="mb-2 text-sm text-encre/60">{c.description}</p>
+            <p className="mb-2 text-encre/75">{c.description}</p>
 
             <details className="mb-3">
-              <summary className="cursor-pointer text-xs font-medium text-primaire hover:underline">Modifier le nom / la description</summary>
+              <summary className="action">Modifier le nom / la description</summary>
               <form action={modifierCommission} className="mt-2 space-y-2">
                 <input type="hidden" name="id" value={c.id} />
-                <input name="nom" defaultValue={c.nom} required className="champ !py-1.5 text-sm" />
-                <textarea name="description" defaultValue={c.description ?? ''} rows={2} className="champ !py-1.5 text-sm" />
-                <BoutonEnvoi className="bouton bouton-secondaire !py-1.5 text-xs" texteEnvoi="Enregistrement...">Enregistrer</BoutonEnvoi>
+                <input aria-label="Nom" name="nom" defaultValue={c.nom} required className="champ" />
+                <textarea aria-label="Description" name="description" defaultValue={c.description ?? ''} rows={2} className="champ" />
+                <BoutonEnvoi className="bouton bouton-secondaire bouton-petit" texteEnvoi="Enregistrement...">Enregistrer</BoutonEnvoi>
               </form>
             </details>
 
-            <ul className="mb-3 space-y-1 text-sm">
+            <ul className="mb-3 space-y-1">
               {(c.commission_members ?? []).map((m: any) => (
-                <li key={m.id} className="flex items-center justify-between">
-                  <span className="text-encre/85">
+                <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+                  <span className="text-encre/75">
                     {m.profiles?.first_name} {m.profiles?.last_name}
                     {m.role_commission === 'responsable' && (
-                      <span className="ml-2 text-xs text-primaire">(responsable)</span>
+                      <span className="ml-2 text-sm text-primaire-fonce">(responsable)</span>
                     )}
                   </span>
                   <form action={retirerMembreCommission}>
                     <input type="hidden" name="id" value={m.id} />
-                    <button type="submit" className="text-xs text-erreur hover:underline">Retirer</button>
+                    <button type="submit" className="action action-danger">Retirer</button>
                   </form>
                 </li>
               ))}
@@ -80,17 +87,17 @@ export default async function PageAdminCommissions({
 
             <form action={ajouterMembreCommission} className="flex flex-wrap gap-2">
               <input type="hidden" name="commissionId" value={c.id} />
-              <select name="profileId" required className="champ !w-auto flex-1 !py-1.5 text-sm">
+              <select aria-label="Membre" name="profileId" required className="champ !w-auto flex-1">
                 <option value="">Ajouter un membre...</option>
                 {profiles?.map((p) => (
                   <option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>
                 ))}
               </select>
-              <select name="roleCommission" className="champ !w-auto !py-1.5 text-sm">
+              <select aria-label="Rôle dans la commission" name="roleCommission" className="champ !w-auto">
                 <option value="membre">Membre</option>
                 <option value="responsable">Responsable</option>
               </select>
-              <button type="submit" className="bouton bouton-secondaire !py-1.5">
+              <button type="submit" className="bouton bouton-secondaire bouton-petit">
                 Ajouter
               </button>
             </form>

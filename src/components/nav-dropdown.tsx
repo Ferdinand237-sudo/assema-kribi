@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { estLienActif } from './nav-link'
+import Icone from './icone'
 
 type Item = { href: string; label: string; badge?: number }
 
@@ -31,39 +32,31 @@ export default function NavDropdown({
   if (items.length === 0) return null
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onKeyDown={(e) => e.key === 'Escape' && setOuvert(false)}>
       <button
+        type="button"
+        aria-expanded={ouvert}
         onClick={() => setOuvert(!ouvert)}
-        className={`flex items-center gap-1 text-sm transition-colors hover:text-primaire ${
-          contientLienActif ? 'font-semibold text-primaire' : 'text-encre/80'
-        }`}
+        className={`nav-lien gap-1.5 ${contientLienActif ? 'nav-actif' : ''}`}
       >
         {label}
-        {!!badgeTotal && (
-          <span className="pastille-vivante rounded-full bg-primaire px-1.5 text-xs text-white">{badgeTotal}</span>
-        )}
-        <span className="text-xs text-encre/40">▾</span>
+        {!!badgeTotal && <span className="pastille pastille-vivante">{badgeTotal}</span>}
+        <Icone nom="bas" className={`h-4 w-4 transition-transform ${ouvert ? 'rotate-180' : ''}`} />
       </button>
 
       {ouvert && (
-        <div className="absolute left-0 top-full z-50 mt-2 min-w-[220px] rounded-lg border border-black/5 bg-white py-1 shadow-lg">
-          {items.map((it) => {
-            const actif = estLienActif(pathname, it.href)
-            return (
-              <a key={it.href}
-                href={it.href}
-                onClick={() => setOuvert(false)}
-                className={`flex items-center justify-between px-3 py-2 text-sm transition-colors hover:bg-fond-clair hover:text-primaire ${
-                  actif ? 'font-semibold text-primaire' : 'text-encre/85'
-                }`}
-              >
-                {it.label}
-                {!!it.badge && (
-                  <span className="pastille-vivante rounded-full bg-primaire px-1.5 text-xs text-white">{it.badge}</span>
-                )}
-              </a>
-            )
-          })}
+        <div className="absolute right-0 top-full z-50 mt-2 min-w-[260px] rounded-3xl bg-white p-2 shadow-[0_18px_50px_-12px_rgb(22_35_63/0.35)]">
+          {items.map((it) => (
+            <a
+              key={it.href}
+              href={it.href}
+              onClick={() => setOuvert(false)}
+              className={`nav-lien justify-between !px-4 ${estLienActif(pathname, it.href) ? 'nav-actif' : ''}`}
+            >
+              {it.label}
+              {!!it.badge && <span className="pastille">{it.badge}</span>}
+            </a>
+          ))}
         </div>
       )}
     </div>

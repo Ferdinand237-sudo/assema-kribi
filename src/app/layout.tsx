@@ -1,27 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Work_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Work_Sans } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import ConditionalFooter from "@/components/conditional-footer";
 import JsonLdOrganisation from "@/components/json-ld-organisation";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const titre = Bricolage_Grotesque({
+  variable: "--font-titre",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["600", "700"],
 });
 
 const workSans = Work_Sans({
   variable: "--font-work-sans",
   subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500", "600"],
 });
 
 const DESCRIPTION_SITE =
@@ -64,7 +58,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2E9BE0",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({
@@ -74,7 +68,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body className={`${fraunces.variable} ${workSans.variable} ${plexMono.variable} antialiased`}>
+      <body className={`${titre.variable} ${workSans.variable} antialiased`}>
         <JsonLdOrganisation />
         <div className="flex min-h-screen flex-col">
           <SiteHeader />

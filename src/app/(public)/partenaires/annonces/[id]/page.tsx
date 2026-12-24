@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { Page, Retour } from '@/components/page'
 import { notFound } from 'next/navigation'
 import ContenuFormatte from '@/components/contenu-formatte'
 import ZoomableImage from '@/components/zoomable-image'
@@ -56,28 +57,25 @@ export default async function PageAnnoncePartenaire({
   if (!annonce) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
-      <a href="/partenaires" className="text-xs font-medium text-primaire hover:underline">← Nos partenaires</a>
+    <Page largeur="texte">
+      <Retour href="/partenaires">Nos partenaires</Retour>
+      <article>
+        <h1 className="titre-page">{annonce.title}</h1>
+        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-encre/75">
+          <span className="font-medium text-primaire-fonce">{(annonce.partenaires as any)?.nom}</span>
+          <span>{new Date(annonce.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+        </p>
+        {annonce.image_url && (
+          <ZoomableImage src={annonce.image_url} alt="" className="mt-8 aspect-[16/9] w-full rounded-[2rem] object-cover" />
+        )}
+        <div className="mt-8 text-lg">
+          <ContenuFormatte texte={annonce.content} />
+        </div>
+      </article>
 
-      <p className="mb-1 mt-4 text-center font-mono text-xs font-medium uppercase tracking-wide text-primaire">
-        {(annonce.partenaires as any)?.nom}
-      </p>
-      <h1 className="mb-2 text-center font-display text-3xl font-semibold text-encre">{annonce.title}</h1>
-      <p className="mb-6 text-center text-xs text-encre/50">
-        {new Date(annonce.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-      </p>
-
-      {annonce.image_url && (
-        <ZoomableImage src={annonce.image_url} alt={annonce.title} className="mb-6 h-64 w-full rounded-lg object-cover" />
-      )}
-
-      <div className="text-justify">
-        <ContenuFormatte texte={annonce.content} />
-      </div>
-
-      <div className="mt-8 border-t border-black/10 pt-4">
+      <div className="mt-12 border-t border-trait pt-6">
         <BoutonsPartage url={`${process.env.NEXT_PUBLIC_SITE_URL}/partenaires/annonces/${annonce.id}`} titre={annonce.title} />
       </div>
-    </div>
+    </Page>
   )
 }

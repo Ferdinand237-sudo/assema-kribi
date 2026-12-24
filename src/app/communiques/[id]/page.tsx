@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { Page, Retour, Rencontre } from '@/components/page'
 import { notFound } from 'next/navigation'
 import ContenuFormatte from '@/components/contenu-formatte'
 import BoutonsPartage from '@/components/boutons-partage'
@@ -54,31 +55,23 @@ export default async function PageCommuniquePublic({
   if (!communique) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
-      <a href="/" className="text-xs font-medium text-primaire hover:underline">← Retour à l'accueil</a>
-
-      <p className="mb-1 mt-4 text-center font-mono text-xs font-medium uppercase tracking-wide text-primaire">Communiqué du président</p>
-      <h1 className="mb-2 text-center font-display text-3xl font-semibold text-encre">{communique.title}</h1>
-      <p className="mb-4 text-center text-xs text-encre/50">
-        {new Date(communique.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-      </p>
-
-      {(communique.date_evenement || communique.lieu_evenement) && (
-        <p className="cadre mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border border-primaire/20 bg-fond-clair p-3 pt-4 text-sm font-medium text-primaire">
-          {communique.date_evenement && (
-            <span>📅 {new Date(communique.date_evenement).toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-          )}
-          {communique.lieu_evenement && <span>📍 {communique.lieu_evenement}</span>}
+    <Page largeur="texte">
+      <Retour href="/">Accueil</Retour>
+      <article>
+        <h1 className="titre-page">{communique.title}</h1>
+        <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-encre/75">
+          <span className="font-medium text-primaire-fonce">Communiqué du président</span>
+          <span>{new Date(communique.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
         </p>
-      )}
+        <div className="mt-8"><Rencontre date={communique.date_evenement} lieu={communique.lieu_evenement} /></div>
+        <div className="mt-8 text-lg">
+          <ContenuFormatte texte={communique.content} />
+        </div>
+      </article>
 
-      <div className="text-justify">
-        <ContenuFormatte texte={communique.content} />
-      </div>
-
-      <div className="mt-8 border-t border-black/10 pt-4">
+      <div className="mt-12 border-t border-trait pt-6">
         <BoutonsPartage url={`${process.env.NEXT_PUBLIC_SITE_URL}/communiques/${communique.id}`} titre={communique.title} />
       </div>
-    </div>
+    </Page>
   )
 }

@@ -4,8 +4,8 @@
   "description": "Association des Étudiants Mabi — plateforme communautaire",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF6EC",
-  "theme_color": "#2E9BE0",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "/logo-assema.jpeg",

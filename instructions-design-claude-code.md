@@ -32,13 +32,10 @@ Cette palette est extraite du logo officiel ASSEMA et validée par l'association
 
 | Rôle | Police (Google Fonts) | Usage |
 |---|---|---|
-| Titres (display) | **Fraunces** (poids 400-600, variable si possible) | `h1`, `h2`, titres de section, noms de villages/figures historiques. Utilisée avec retenue — pas sur les labels de formulaire ou le texte courant. |
-| Texte courant | **Work Sans** (poids 400-500) | Paragraphes, navigation, boutons, formulaires — tout le texte fonctionnel |
-| Données/chiffres | **IBM Plex Mono** (poids 400) | Dates (naissance/décès des figures), population des villages, compteurs, badges numériques — évoque un registre/recensement officiel, cohérent avec l'esprit "mémoire et archive" de la section Culture Mabi |
+| Titres | **Bricolage Grotesque** (poids 600-700) | `h1`, `h2`, titres de section et de carte, noms de villages et de figures |
+| Texte courant | **Work Sans** (poids 400-600) | Paragraphes, navigation, boutons, formulaires, dates et chiffres |
 
-Charge ces polices via `next/font/google` dans `layout.tsx` (comme c'est déjà fait pour Geist actuellement) et remplace les références à Geist par ces trois nouvelles familles.
-
-**Échelle typographique suggérée** : `h1` en Fraunces 600, taille généreuse (36-48px desktop) ; `h2` Fraunces 600 (28-32px) ; corps de texte Work Sans 400 (16px, line-height 1.6 pour le confort de lecture en français) ; légendes/labels Work Sans 500 en 13-14px ; données chiffrées en IBM Plex Mono 14-16px.
+Les polices sont chargées via `next/font/google` dans `layout.tsx`. Les tailles sont définies dans `globals.css` (`.titre-page`, `.titre-section`, `.titre-carte`).
 
 ---
 

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { modifierFigure } from '../actions'
 import EditeurFormatte from '@/components/editeur-formatte'
 import BoutonEnvoi from '@/components/bouton-envoi'
+import { Retour } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,33 +24,39 @@ export default async function PageModifierFigure({
   if (!figure) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-      <a href="/gestion/figures-mabi" className="text-xs font-medium text-primaire hover:underline">← Grandes figures Mabi</a>
-      <h1 className="mb-6 mt-2 font-display text-2xl font-semibold text-encre sm:text-3xl">Modifier la figure</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <Retour href="/gestion/figures-mabi">Grandes figures Mabi</Retour>
+      <h1 className="titre-section mb-8">Modifier la figure</h1>
 
-      <form action={modifierFigure} className="cadre space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
+      <form action={modifierFigure} className="cadre space-y-4">
         <input type="hidden" name="id" value={figure.id} />
-        <input name="nom" defaultValue={figure.nom} placeholder="Nom complet" required className="champ" />
-        <EditeurFormatte name="biographie" defaultValue={figure.biographie ?? ''} placeholder="Biographie" rows={5} />
-        <input name="village" defaultValue={figure.village ?? ''} placeholder="Village d'origine" className="champ" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="etiquette">Nom complet</span>
+          <input name="nom" defaultValue={figure.nom} required className="champ" />
+        </label>
+        <EditeurFormatte name="biographie" defaultValue={figure.biographie ?? ''} etiquette="Biographie" rows={5} />
+        <label className="block">
+          <span className="etiquette">Village d'origine</span>
+          <input name="village" defaultValue={figure.village ?? ''} className="champ" />
+        </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs text-encre/60">Date de naissance</label>
-            <input name="dateNaissance" type="date" defaultValue={figure.date_naissance ?? ''} className="champ" />
+            <label htmlFor="dateNaissance" className="etiquette">Date de naissance</label>
+            <input id="dateNaissance" name="dateNaissance" type="date" defaultValue={figure.date_naissance ?? ''} className="champ" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-encre/60">Date de décès (si applicable)</label>
-            <input name="dateDeces" type="date" defaultValue={figure.date_deces ?? ''} className="champ" />
+            <label htmlFor="dateDeces" className="etiquette">Date de décès (si applicable)</label>
+            <input id="dateDeces" name="dateDeces" type="date" defaultValue={figure.date_deces ?? ''} className="champ" />
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm text-encre/85">
-          <input type="checkbox" name="vivant" defaultChecked={figure.vivant} className="accent-primaire" /> Toujours en vie
+        <label className="choix">
+          <input type="checkbox" name="vivant" defaultChecked={figure.vivant}  /> Toujours en vie
         </label>
         <div>
-          <label className="mb-1 block text-xs text-encre/60">Photo</label>
+          <label htmlFor="photo" className="etiquette">Photo</label>
           {figure.photo_url && <img src={figure.photo_url} alt="" className="mb-2 h-16 w-16 rounded-full object-cover" />}
-          <input type="file" name="photo" accept="image/*" className="champ-fichier" />
-          <p className="mt-1 text-xs text-encre/50">Laisser vide pour conserver la photo actuelle.</p>
+          <input id="photo" type="file" name="photo" accept="image/*" className="champ-fichier" />
+          <p className="mt-1 text-sm text-encre/75">Laisser vide pour conserver la photo actuelle.</p>
         </div>
         <BoutonEnvoi texteEnvoi="Enregistrement...">Enregistrer les modifications</BoutonEnvoi>
       </form>

@@ -4,11 +4,7 @@ import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from 'react-leafl
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-})
+const REPERE = L.divIcon({ className: 'repere-village', iconSize: [28, 28], popupAnchor: [0, -12] })
 
 type Village = { id: string; nom: string; latitude: number; longitude: number }
 
@@ -22,7 +18,7 @@ export default function CarteVillagesLeaflet({ villages }: { villages: Village[]
 
   return (
     <div>
-      <div className="cadre aspect-[4/3] w-full overflow-hidden border border-black/5 shadow-sm sm:aspect-[16/9]">
+      <div className="aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] sm:aspect-[21/9]">
         <MapContainer
           center={centre}
           zoom={9}
@@ -34,9 +30,9 @@ export default function CarteVillagesLeaflet({ villages }: { villages: Village[]
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <ZoomControl position="bottomright" />
           {villages.map((v) => (
-            <Marker key={v.id} position={[v.latitude, v.longitude]}>
+            <Marker icon={REPERE} key={v.id} position={[v.latitude, v.longitude]}>
               <Popup>
-                <a href={`/culture-mabi/villages/${v.id}`} className="font-medium text-primaire hover:underline">
+                <a href={`/culture-mabi/villages/${v.id}`} className="font-medium text-primaire-fonce hover:underline">
                   {v.nom}
                 </a>
               </Popup>
@@ -44,7 +40,7 @@ export default function CarteVillagesLeaflet({ villages }: { villages: Village[]
           ))}
         </MapContainer>
       </div>
-      <p className="mt-1.5 text-[11px] text-encre/40">
+      <p className="mt-2 text-sm text-encre/70">
         {'© '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:underline">
           OpenStreetMap

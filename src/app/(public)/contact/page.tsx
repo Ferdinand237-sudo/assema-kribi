@@ -1,4 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { Alerte, EnTete, Page } from '@/components/page'
+import Icone from '@/components/icone'
+import BoutonEnvoi from '@/components/bouton-envoi'
 import { envoyerMessageContact } from './actions'
 import ContenuFormatte from '@/components/contenu-formatte'
 
@@ -15,36 +18,52 @@ export default async function PageContact({
   const c = (data?.contenu ?? {}) as Record<string, string>
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="mb-6 text-center font-display text-3xl font-semibold text-encre">Contact</h1>
+    <Page>
+      <EnTete titre="Contact" />
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+        <div className="text-lg">
+          {c.intro && <ContenuFormatte texte={c.intro} />}
+          <dl className="mt-6 space-y-5">
+            {c.adresse && (
+              <div className="flex gap-4">
+                <Icone nom="lieu" className="mt-1 h-6 w-6 text-primaire-fonce" />
+                <div className="min-w-0"><dt className="font-medium">Adresse</dt><dd className="text-encre/80">{c.adresse}</dd></div>
+              </div>
+            )}
+            {c.reseaux_sociaux && (
+              <div className="flex gap-4">
+                <Icone nom="bulle" className="mt-1 h-6 w-6 text-primaire-fonce" />
+                <div className="min-w-0"><dt className="font-medium">Réseaux sociaux</dt><dd className="text-encre/80">{c.reseaux_sociaux}</dd></div>
+              </div>
+            )}
+          </dl>
+        </div>
 
-      {c.intro && <div className="mb-6 text-justify"><ContenuFormatte texte={c.intro} /></div>}
+        <div>
+          {succes && <Alerte type="succes">Ton message a bien été envoyé, merci !</Alerte>}
+          {erreur && <Alerte type="erreur">Ton message n'est pas parti. Vérifie les champs et réessaie.</Alerte>}
 
-      <div className="mb-8 text-sm text-encre/80">
-        {c.adresse && <p><strong>Adresse :</strong> {c.adresse}</p>}
-        {c.reseaux_sociaux && <p><strong>Réseaux sociaux :</strong> {c.reseaux_sociaux}</p>}
+          <form action={envoyerMessageContact} className="cadre space-y-4">
+            <div>
+              <label htmlFor="nom" className="etiquette">Ton nom</label>
+              <input id="nom" name="nom" autoComplete="name" required className="champ" />
+            </div>
+            <div>
+              <label htmlFor="email" className="etiquette">Ton email</label>
+              <input id="email" name="email" type="email" autoComplete="email" required className="champ" />
+            </div>
+            <div>
+              <label htmlFor="sujet" className="etiquette">Sujet (facultatif)</label>
+              <input id="sujet" name="sujet" className="champ" />
+            </div>
+            <div>
+              <label htmlFor="message" className="etiquette">Ton message</label>
+              <textarea id="message" name="message" rows={5} required className="champ" />
+            </div>
+            <BoutonEnvoi className="bouton bouton-primaire w-full sm:w-auto">Envoyer</BoutonEnvoi>
+          </form>
+        </div>
       </div>
-
-      {succes && (
-        <p className="confirmation-douce badge-succes mb-4 block w-fit rounded-lg px-4 py-3 text-sm">
-          Ton message a bien été envoyé, merci !
-        </p>
-      )}
-      {erreur && (
-        <p className="confirmation-douce badge-erreur mb-4 block w-fit rounded-lg px-4 py-3 text-sm">
-          Une erreur est survenue, réessaie.
-        </p>
-      )}
-
-      <form action={envoyerMessageContact} className="space-y-3">
-        <input name="nom" placeholder="Ton nom" required className="champ" />
-        <input name="email" type="email" placeholder="Ton email" required className="champ" />
-        <input name="sujet" placeholder="Sujet" className="champ" />
-        <textarea name="message" placeholder="Ton message" rows={5} required className="champ" />
-        <button type="submit" className="bouton bouton-primaire">
-          Envoyer
-        </button>
-      </form>
-    </div>
+    </Page>
   )
 }

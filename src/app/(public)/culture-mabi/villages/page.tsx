@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Vide, Vignette } from '@/components/page'
 import Reveal from '@/components/reveal'
-import ZoomableImage from '@/components/zoomable-image'
 import CarteVillages from '@/components/carte-villages'
 import type { Metadata } from 'next'
 
@@ -25,38 +25,33 @@ export default async function PageVillagesMabi() {
   )
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
-      <a href="/culture-mabi" className="text-xs font-medium text-primaire hover:underline">← Culture Mabi</a>
-      <h1 className="mb-2 mt-2 font-display text-3xl font-semibold text-encre">Villages Mabi</h1>
-      <p className="mb-8 text-encre/70">Le recensement et la mémoire des villages de notre communauté.</p>
-
+    <Page>
+      <EnTete
+        titre="Villages Mabi"
+        intro="Le recensement et la mémoire des villages de notre communauté."
+        retour={{ href: '/culture-mabi', label: 'Culture Mabi' }}
+      />
       {villagesLocalises.length > 0 && (
-        <div className="mb-8">
+        <div className="mb-14">
           <CarteVillages villages={villagesLocalises} />
         </div>
       )}
-
       {villages && villages.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-3">
-          {villages.map((v: any, i: number) => {
-            const photoCouverture = v.village_medias?.[0]?.url
-            return (
-              <Reveal key={v.id} delayMs={i * 80}>
-                <a href={`/culture-mabi/villages/${v.id}`} className="carte-interactive block h-full overflow-hidden rounded-lg border border-black/5 bg-white shadow-sm">
-                  {photoCouverture && <ZoomableImage src={photoCouverture} alt="" className="h-32 w-full object-cover" />}
-                  <div className="p-3">
-                    <h3 className="font-semibold text-encre">{v.nom}</h3>
-                    {v.population_estimee && <p className="font-mono text-xs text-encre/60">~{v.population_estimee} habitants</p>}
-                    {v.chef_nom && <p className="text-xs text-encre/60">Chef : {v.chef_nom}</p>}
-                  </div>
-                </a>
-              </Reveal>
-            )
-          })}
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {villages.map((v: any, i: number) => (
+            <Reveal key={v.id} delayMs={(i % 3) * 80}>
+              <a href={`/culture-mabi/villages/${v.id}`} className="carte-interactive">
+                <Vignette src={v.village_medias?.[0]?.url} icone="village" className="aspect-[4/3]" />
+                <h2 className="titre-carte mt-4">{v.nom}</h2>
+                {v.population_estimee && <p className="text-encre/75">Environ {v.population_estimee} habitants</p>}
+                {v.chef_nom && <p className="text-encre/75">Chef : {v.chef_nom}</p>}
+              </a>
+            </Reveal>
+          ))}
         </div>
       ) : (
-        <p className="text-sm text-encre/60">Le recensement des villages n'a pas encore commencé.</p>
+        <Vide icone="village">Le recensement des villages n'a pas encore commencé.</Vide>
       )}
-    </div>
+    </Page>
   )
 }

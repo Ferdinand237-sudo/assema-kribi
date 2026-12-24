@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { marquerCommuniqueLu } from './actions'
 import ContenuFormatte from '@/components/contenu-formatte'
+import { EnTete, Page, Rencontre, Vide } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,12 +17,12 @@ export default async function PageCommuniques() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="mb-6 text-2xl font-semibold text-encre">Communiqués</h1>
-
-      <div className="space-y-3">
+    <Page largeur="texte">
+      <EnTete titre="Communiqués" />
+      <div className="space-y-4">
         {communiques?.map((c: any) => {
           const destinataire = (c.communique_destinataires ?? []).find((d: any) => d.profile_id === user.id)
+          const nonLu = destinataire && !destinataire.read
           const source = c.canal_public
             ? 'Public'
             : c.canal_bureau
@@ -31,36 +32,28 @@ export default async function PageCommuniques() {
             : 'Message ciblé'
 
           return (
-            <div
-              key={c.id}
-              className={`cadre border p-4 pt-5 ${destinataire && !destinataire.read ? 'border-primaire/40 bg-fond-clair' : 'border-black/10 bg-white'}`}
-            >
-              <p className="font-mono text-xs uppercase tracking-wide text-primaire">{source}</p>
-              <h3 className="font-semibold text-encre">{c.title}</h3>
-              {(c.date_evenement || c.lieu_evenement) && (
-                <p className="mt-1 mb-1 inline-flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md bg-fond-clair px-2.5 py-1.5 text-xs font-medium text-primaire">
-                  {c.date_evenement && (
-                    <span>📅 {new Date(c.date_evenement).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>
-                  )}
-                  {c.lieu_evenement && <span>📍 {c.lieu_evenement}</span>}
+            <article key={c.id} className="cadre">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-encre/75">
+                  <span className="font-medium text-primaire-fonce">{source}</span>, le {new Date(c.created_at).toLocaleDateString('fr-FR')}
                 </p>
-              )}
+                {nonLu && <span className="pastille !px-3">Nouveau</span>}
+              </div>
+              <h2 className="titre-carte mt-1">{c.title}</h2>
+              <Rencontre date={c.date_evenement} lieu={c.lieu_evenement} />
               <ContenuFormatte texte={c.content} />
-              <p className="mt-1 text-xs text-encre/50">{new Date(c.created_at).toLocaleDateString('fr-FR')}</p>
 
-              {destinataire && !destinataire.read && (
-                <form action={marquerCommuniqueLu} className="mt-2">
+              {nonLu && (
+                <form action={marquerCommuniqueLu} className="mt-3">
                   <input type="hidden" name="destinataireId" value={destinataire.id} />
-                  <button type="submit" className="text-xs font-medium text-primaire hover:underline">Marquer comme lu</button>
+                  <button type="submit" className="bouton bouton-secondaire bouton-petit">Marquer comme lu</button>
                 </form>
               )}
-            </div>
+            </article>
           )
         })}
-        {(!communiques || communiques.length === 0) && (
-          <p className="text-sm text-encre/60">Aucun communiqué pour le moment.</p>
-        )}
+        {(!communiques || communiques.length === 0) && <Vide icone="courrier">Aucun communiqué pour le moment.</Vide>}
       </div>
-    </div>
+    </Page>
   )
 }

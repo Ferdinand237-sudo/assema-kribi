@@ -3,6 +3,8 @@ import { deconnecter } from '@/app/(auth)/actions'
 import MenuMobile from './menu-mobile'
 import NavDropdown from './nav-dropdown'
 import NavLink from './nav-link'
+import Icone from './icone'
+import { Portrait } from './page'
 
 const LIENS_PUBLICS_BASE = [
   { href: '/', label: 'Accueil' },
@@ -111,16 +113,16 @@ export default async function SiteHeader() {
   ]
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-fond-clair/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <a href="/" className="flex items-center gap-2">
-          <img src="/logo-assema.jpeg" alt="ASSEMA Kribi" className="h-10 w-10 rounded-full object-cover" />
-          <span className="font-display text-lg font-semibold text-encre">ASSEMA</span>
+    <header className="sticky top-0 z-50 h-16 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-full max-w-[88rem] items-center justify-between gap-3 px-5 sm:px-8">
+        <a href="/" className="flex min-h-11 flex-shrink-0 items-center gap-2.5">
+          <img src="/logo-assema.jpeg" alt="" className="h-11 w-11 rounded-full object-cover" />
+          <span className="font-display text-xl font-bold tracking-tight">ASSEMA</span>
         </a>
 
-        <nav className="hidden items-center gap-4 lg:flex">
+        <nav aria-label="Navigation principale" className="hidden items-center min-[1360px]:flex">
           {liensPublics.map((l) => (
-            <NavLink key={l.href} href={l.href} className="text-sm text-encre/80 transition-colors hover:text-primaire">
+            <NavLink key={l.href} href={l.href} className="nav-lien" activeClassName="nav-actif">
               {l.label}
             </NavLink>
           ))}
@@ -129,25 +131,23 @@ export default async function SiteHeader() {
           <NavDropdown label="Gestion" items={liensGestion} />
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-1 min-[1360px]:flex">
           {user && profile ? (
             <>
-              <a href="/profil" className="flex items-center gap-2 text-sm text-encre">
-                {profile.avatar_url && (
-                  <img src={profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
-                )}
-                {profile.first_name}
+              <a href="/profil" className="nav-lien gap-2 !pl-1.5 font-medium">
+                <Portrait src={profile.avatar_url} nom={profile.first_name} className="h-8 w-8" />
+                <span className="max-w-24 truncate">{profile.first_name}</span>
               </a>
               <form action={deconnecter}>
-                <button type="submit" className="text-sm text-encre/60 transition-colors hover:text-erreur">
-                  Déconnexion
+                <button type="submit" aria-label="Déconnexion" title="Déconnexion" className="nav-lien w-11 justify-center">
+                  <Icone nom="sortie" />
                 </button>
               </form>
             </>
           ) : (
             <>
-              <a href="/connexion" className="text-sm text-encre/80 transition-colors hover:text-primaire">Connexion</a>
-              <a href="/inscription" className="bouton bouton-primaire !py-1.5">
+              <a href="/connexion" className="nav-lien">Connexion</a>
+              <a href="/inscription" className="bouton bouton-primaire bouton-petit">
                 S'inscrire
               </a>
             </>

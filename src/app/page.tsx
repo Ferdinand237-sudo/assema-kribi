@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import Reveal from '@/components/reveal'
-import ZoomableImage from '@/components/zoomable-image'
+import SceneKribi from '@/components/scene-kribi'
+import { Portrait, TitreSection, Vide, Vignette } from '@/components/page'
 import { extraireTexte } from '@/lib/texte'
 
 const LABELS_CATEGORIE_CULTURE: Record<string, string> = {
@@ -108,199 +109,161 @@ export default async function PageAccueil() {
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 4)
 
+  const patrimoine = [
+    ...(villagesRecents ?? []).map((v: any) => ({
+      id: v.id, href: `/culture-mabi/villages/${v.id}`, nom: v.nom, type: 'Village', src: v.village_medias?.[0]?.url, icone: 'village' as const,
+    })),
+    ...(figuresRecentes ?? []).map((f: any) => ({
+      id: f.id, href: `/culture-mabi/figures/${f.id}`, nom: f.nom, type: 'Grande figure', src: f.photo_url, icone: 'personne' as const,
+    })),
+  ]
+
   return (
     <div>
-      <section className="bg-primaire px-6 py-20 text-center text-white">
-        <h1 className="arrivee-douce font-display text-4xl font-semibold sm:text-5xl">
-          Association des Étudiants Mabi
-        </h1>
-        <p className="arrivee-douce mx-auto mt-4 max-w-xl text-white/90" style={{ animationDelay: '120ms' }}>
-          Un espace communautaire pour connecter, valoriser et faire grandir les étudiants Mabi — à Kribi comme dans la diaspora.
-        </p>
-        <div className="arrivee-douce mt-6 flex justify-center gap-3" style={{ animationDelay: '240ms' }}>
-          <a href="/inscription" className="bouton bg-white text-primaire hover:bg-fond-clair">
-            Rejoindre l'association
-          </a>
-          <a href="/a-propos" className="bouton border border-white/70 text-white hover:bg-white/10">
-            En savoir plus
-          </a>
+      <section className="relative isolate overflow-hidden bg-fond-clair">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pb-[21rem] pt-12 sm:px-8 sm:pt-16 lg:pb-[19rem] lg:pt-20">
+          <h1 className="arrivee-douce max-w-[11ch] font-display text-[clamp(2.9rem,1.7rem+5.4vw,6.25rem)] font-bold leading-[0.95] tracking-[-0.045em]">
+            Association des Étudiants Mabi
+          </h1>
+          <p className="arrivee-douce mt-6 max-w-md text-lg sm:text-xl" style={{ animationDelay: '120ms' }}>
+            Un espace communautaire pour connecter, valoriser et faire grandir les étudiants Mabi, à Kribi comme dans la diaspora.
+          </p>
+          <div className="arrivee-douce mt-8 flex flex-wrap gap-3" style={{ animationDelay: '240ms' }}>
+            <a href="/inscription" className="bouton bouton-encre">Rejoindre l'association</a>
+            <a href="/a-propos" className="bouton bouton-blanc">En savoir plus</a>
+          </div>
         </div>
+        <SceneKribi className="absolute inset-x-0 bottom-0 h-[20rem] w-full lg:h-[34rem]" />
       </section>
 
-      <section className="mx-auto max-w-3xl px-6 py-12 text-center">
-        <p className="text-encre/80">
-          L'ASSEMA fédère les étudiants originaires de la communauté Mabi autour de projets culturels,
-          éducatifs et communautaires. Retrouvez ici nos actualités, nos commissions et nos talents.
-        </p>
-      </section>
-
-      <section className="bg-fond-clair px-6 py-12">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="mb-6 font-display text-2xl font-semibold text-encre">Projets réalisés</h2>
-          {projets && projets.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-3">
-              {projets.map((p: any, i) => {
-                const couverture = p.projet_medias?.[0]?.url
-                return (
-                  <Reveal key={p.id} delayMs={i * 80}>
-                    <a href={`/projets/${p.id}`} className="carte-interactive block h-full overflow-hidden border border-black/5 bg-white shadow-sm">
-                      {couverture && <ZoomableImage src={couverture} alt="" className="h-32 w-full object-cover" />}
-                      <div className="p-4">
-                        <h3 className="font-semibold text-encre">{p.titre}</h3>
-                        <p className="mt-1 text-sm text-encre/70">{extraireTexte(p.description ?? '', 100)}</p>
-                      </div>
-                    </a>
-                  </Reveal>
-                )
-              })}
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-8 lg:space-y-28 lg:py-20">
+        <section className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+          <div>
+            <h2 className="titre-section">Actualités récentes</h2>
+            <p className="mt-4 max-w-md text-lg text-encre/75">
+              L'ASSEMA fédère les étudiants originaires de la communauté Mabi autour de projets culturels,
+              éducatifs et communautaires.
+            </p>
+          </div>
+          {actualites.length > 0 ? (
+            <div>
+              {actualites.map((a, i) => (
+                <Reveal key={a.id} delayMs={i * 80}>
+                  <a href={a.href} className={`carte-interactive py-6 ${i === 0 ? '!pt-0 lg:!pt-2' : 'border-t border-trait'}`}>
+                    <h3 className="titre-carte sm:!text-2xl">{a.titre}</h3>
+                    <p className="mt-2 text-encre/80">{a.extrait}...</p>
+                    <p className="mt-3 flex flex-wrap gap-x-4 text-encre/70">
+                      <span className="font-medium text-primaire-fonce">{a.source}</span>
+                      {a.date && <span>{new Date(a.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+                    </p>
+                  </a>
+                </Reveal>
+              ))}
             </div>
           ) : (
-            <p className="text-sm text-encre/60">Aucun projet publié pour le moment. Revenez bientôt !</p>
+            <Vide icone="conte">Aucune actualité pour le moment.</Vide>
           )}
-          <div className="mt-4 text-center">
-            <a href="/projets" className="text-sm font-medium text-primaire hover:underline">Voir tous les projets →</a>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-5xl px-6 py-12">
-        <h2 className="mb-6 font-display text-2xl font-semibold text-encre">Actualités récentes</h2>
-        {actualites.length > 0 ? (
-          <div className="space-y-4">
-            {actualites.map((a, i) => (
-              <Reveal key={a.id} delayMs={i * 80}>
-                <a href={a.href} className="carte-interactive block border border-black/5 bg-white p-4 pt-5 shadow-sm">
-                  <p className="font-mono text-xs font-medium uppercase tracking-wide text-primaire">{a.source}</p>
-                  <h3 className="font-semibold text-encre">{a.titre}</h3>
-                  <p className="mt-1 text-sm text-encre/70">{a.extrait}...</p>
-                  <p className="mt-2 text-xs font-medium text-primaire">Lire l'article →</p>
-                </a>
-              </Reveal>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-encre/60">Aucune actualité pour le moment.</p>
-        )}
-      </section>
+        <section>
+          <TitreSection titre="Projets réalisés" lien={{ href: '/projets', label: 'Tous les projets' }} />
+          {projets && projets.length > 0 ? (
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {projets.map((p: any, i) => (
+                <Reveal key={p.id} delayMs={i * 80}>
+                  <a href={`/projets/${p.id}`} className="carte-interactive">
+                    <Vignette src={p.projet_medias?.[0]?.url} icone="projet" className="aspect-[4/3]" />
+                    <h3 className="titre-carte mt-4">{p.titre}</h3>
+                    <p className="mt-1.5 line-clamp-2 text-encre/75">{extraireTexte(p.description ?? '', 160)}</p>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <Vide icone="projet">Aucun projet publié pour le moment. Revenez bientôt !</Vide>
+          )}
+        </section>
+      </div>
 
-      <section className="bg-fond-clair px-6 py-12">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="mb-6 font-display text-2xl font-semibold text-encre">Talents à découvrir</h2>
+      {patrimoine.length > 0 && (
+        <section className="bg-primaire">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-16 lg:py-20">
+            <div>
+              <h2 className="titre-section">Notre patrimoine</h2>
+              <p className="mb-6 mt-4 max-w-md text-lg">Villages et grandes figures de la communauté Mabi, récemment ajoutés.</p>
+              <a href="/culture-mabi" className="bouton bouton-encre">Découvrir la culture Mabi</a>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+              {patrimoine.map((x, i) => (
+                <Reveal key={`${x.type}-${x.id}`} delayMs={i * 80}>
+                  <a href={x.href} className="group block">
+                    <Vignette src={x.src} icone={x.icone} className={`aspect-square ${x.icone === 'personne' ? '!rounded-full' : ''}`} />
+                    <h3 className="mt-3 text-lg font-semibold leading-snug group-hover:underline">{x.nom}</h3>
+                    <p>{x.type}</p>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="mx-auto max-w-7xl space-y-20 px-5 py-14 sm:px-8 lg:space-y-28 lg:py-20">
+        <section>
+          <TitreSection titre="Talents à découvrir" />
           {talents.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
               {talents.map((t: any, i: number) => (
                 <Reveal key={t.id} delayMs={i * 80}>
-                  <a href={`/membres/${t.id}`} className="carte-interactive block h-full rounded-lg border border-black/5 bg-white p-4 text-center shadow-sm">
-                    {t.avatar_url && (
-                      <ZoomableImage src={t.avatar_url} alt="" className="mx-auto mb-2 h-14 w-14 rounded-full object-cover" />
-                    )}
-                    <p className="font-medium text-encre">{t.first_name} {t.last_name}</p>
-                    <p className="text-xs text-encre/60">{t.filiere}</p>
+                  <a href={`/membres/${t.id}`} className="carte-interactive text-center">
+                    <Portrait src={t.avatar_url} nom={t.first_name} className="mx-auto h-28 w-28 text-5xl sm:h-36 sm:w-36" />
+                    <h3 className="mt-4 text-lg font-semibold leading-snug">{t.first_name} {t.last_name}</h3>
+                    <p className="text-encre/75">{t.filiere}</p>
                   </a>
                 </Reveal>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-encre/60">Les profils des étudiants apparaîtront ici au fur et à mesure des inscriptions.</p>
+            <Vide icone="personne">Les profils des étudiants apparaîtront ici au fur et à mesure des inscriptions.</Vide>
           )}
-        </div>
-      </section>
-
-      {((villagesRecents && villagesRecents.length > 0) || (figuresRecentes && figuresRecentes.length > 0)) && (
-        <section className="px-6 py-12">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="mb-1 font-display text-2xl font-semibold text-encre">Notre patrimoine</h2>
-            <p className="mb-6 text-sm text-encre/60">Villages et grandes figures de la communauté Mabi, récemment ajoutés.</p>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {(villagesRecents ?? []).map((v: any, i: number) => {
-                const couverture = v.village_medias?.[0]?.url
-                return (
-                  <Reveal key={`village-${v.id}`} delayMs={i * 80}>
-                    <a href={`/culture-mabi/villages/${v.id}`} className="carte-interactive block h-full overflow-hidden border border-black/5 bg-white shadow-sm">
-                      {couverture ? (
-                        <ZoomableImage src={couverture} alt="" className="h-28 w-full object-cover sm:h-32" />
-                      ) : (
-                        <div className="flex h-28 w-full items-center justify-center bg-fond-clair text-3xl sm:h-32">🏘️</div>
-                      )}
-                      <div className="p-3">
-                        <p className="font-mono text-[10px] font-medium uppercase tracking-wide text-primaire">Village</p>
-                        <h3 className="font-semibold text-encre">{v.nom}</h3>
-                      </div>
-                    </a>
-                  </Reveal>
-                )
-              })}
-              {(figuresRecentes ?? []).map((f: any, i: number) => (
-                <Reveal key={`figure-${f.id}`} delayMs={(i + 2) * 80}>
-                  <a href={`/culture-mabi/figures/${f.id}`} className="carte-interactive block h-full overflow-hidden border border-black/5 bg-white shadow-sm">
-                    {f.photo_url ? (
-                      <ZoomableImage src={f.photo_url} alt="" className="h-28 w-full object-cover sm:h-32" />
-                    ) : (
-                      <div className="flex h-28 w-full items-center justify-center bg-fond-clair text-3xl sm:h-32">🧑🏾</div>
-                    )}
-                    <div className="p-3">
-                      <p className="font-mono text-[10px] font-medium uppercase tracking-wide text-primaire">Figure Mabi</p>
-                      <h3 className="font-semibold text-encre">{f.nom}</h3>
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
-            <div className="mt-4 text-center">
-              <a href="/culture-mabi" className="text-sm font-medium text-primaire hover:underline">Découvrir la culture Mabi →</a>
-            </div>
-          </div>
         </section>
-      )}
 
-      {annoncesPartenaires && annoncesPartenaires.length > 0 && (
-        <section className="px-6 py-12">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="mb-6 font-display text-2xl font-semibold text-encre">Actualités de nos partenaires</h2>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {annoncesPartenaires.map((an: any, i: number) => (
-                <Reveal key={an.id} delayMs={i * 80}>
-                  <a href={`/partenaires/annonces/${an.id}`} className="carte-interactive block h-full overflow-hidden border border-black/5 bg-white shadow-sm">
-                    {an.image_url && <ZoomableImage src={an.image_url} alt="" className="h-32 w-full object-cover" />}
-                    <div className="p-4">
-                      <p className="font-mono text-xs uppercase tracking-wide text-primaire">{an.partenaires?.nom}</p>
-                      <h3 className="font-semibold text-encre">{an.title}</h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-encre/70">{extraireTexte(an.content, 160)}</p>
-                      <p className="mt-2 text-xs font-medium text-primaire">Lire l'article →</p>
-                    </div>
-                  </a>
-                </Reveal>
-              ))}
-            </div>
-            <div className="mt-4 text-center">
-              <a href="/partenaires" className="text-sm font-medium text-primaire hover:underline">Voir tous nos partenaires →</a>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {dernierAlbum && mediasRecents.length > 0 && (
-        <section className="bg-fond-clair px-6 py-12">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="mb-1 font-display text-2xl font-semibold text-encre">Activités récentes</h2>
-            <p className="mb-6 text-sm text-encre/60">Quelques images de « {dernierAlbum.nom} », notre dernier souvenir en date.</p>
-            <a href={`/galerie/${dernierAlbum.id}`} className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-              {mediasRecents.map((m: any) => (
-                <div key={m.id} className="carte-interactive block aspect-square overflow-hidden border border-black/5">
+        {dernierAlbum && mediasRecents.length > 0 && (
+          <section>
+            <TitreSection titre="Activités récentes" lien={{ href: '/galerie', label: 'Toute la galerie' }} />
+            <a href={`/galerie/${dernierAlbum.id}`} aria-label={`Voir l'album ${dernierAlbum.nom}`} className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              {mediasRecents.slice(0, 5).map((m: any, i: number) => (
+                <div key={m.id} className={`vignette ${i === 0 && mediasRecents.length > 3 ? 'col-span-2 row-span-2' : 'aspect-square'}`}>
                   {m.type === 'video' ? (
-                    <video src={m.url} className="h-full w-full object-cover" />
+                    <video src={m.url} muted className="h-full w-full object-cover" />
                   ) : (
-                    <img src={m.url} alt="" className="h-full w-full object-cover" />
+                    <img src={m.url} alt="" loading="lazy" className="h-full w-full object-cover" />
                   )}
                 </div>
               ))}
             </a>
-            <div className="mt-4 text-center">
-              <a href="/galerie" className="text-sm font-medium text-primaire hover:underline">Voir toute la galerie →</a>
+            <p className="mt-4 text-encre/75">Quelques images de « {dernierAlbum.nom} », notre dernier souvenir en date.</p>
+          </section>
+        )}
+
+        {annoncesPartenaires && annoncesPartenaires.length > 0 && (
+          <section>
+            <TitreSection titre="Actualités de nos partenaires" lien={{ href: '/partenaires', label: 'Tous nos partenaires' }} />
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {annoncesPartenaires.map((an: any, i: number) => (
+                <Reveal key={an.id} delayMs={i * 80}>
+                  <a href={`/partenaires/annonces/${an.id}`} className="carte-interactive">
+                    <Vignette src={an.image_url} icone="partenaire" className="aspect-[4/3]" />
+                    <h3 className="titre-carte mt-4">{an.title}</h3>
+                    <p className="mt-1.5 line-clamp-2 text-encre/75">{extraireTexte(an.content, 160)}</p>
+                    <p className="mt-2 font-medium text-primaire-fonce">{an.partenaires?.nom}</p>
+                  </a>
+                </Reveal>
+              ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+      </div>
     </div>
   )
 }

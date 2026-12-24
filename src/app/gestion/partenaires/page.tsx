@@ -20,17 +20,26 @@ export default async function PageGestionPartenaires() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="mb-6 font-display text-2xl font-semibold text-encre sm:text-3xl">Gestion des partenaires</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <h1 className="titre-section mb-8">Gestion des partenaires</h1>
 
-      <form action={creerPartenaire} className="cadre mb-10 space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
-        <h2 className="font-semibold text-encre">Nouveau partenaire</h2>
-        <input name="nom" placeholder="Nom du partenaire" required className="champ" />
-        <textarea name="description" placeholder="Description" rows={2} className="champ" />
-        <input name="lien" type="url" placeholder="Site web (https://...)" className="champ" />
+      <form action={creerPartenaire} className="cadre mb-12 space-y-4">
+        <h2 className="titre-carte">Nouveau partenaire</h2>
+        <label className="block">
+          <span className="etiquette">Nom du partenaire</span>
+          <input name="nom" required className="champ" />
+        </label>
+        <label className="block">
+          <span className="etiquette">Description</span>
+          <textarea name="description" rows={2} className="champ" />
+        </label>
+        <label className="block">
+          <span className="etiquette">Site web</span>
+          <input name="lien" type="url" placeholder="https://..." className="champ" />
+        </label>
         <div>
-          <label className="mb-1 block text-xs text-encre/60">Logo</label>
-          <input type="file" name="logo" accept="image/*" className="champ-fichier" />
+          <label htmlFor="logo" className="etiquette">Logo</label>
+          <input id="logo" type="file" name="logo" accept="image/*" className="champ-fichier" />
         </div>
         <button type="submit" className="bouton bouton-primaire">
           Ajouter
@@ -39,20 +48,20 @@ export default async function PageGestionPartenaires() {
 
       <div className="space-y-6">
         {partenaires?.map((p: any) => (
-          <div key={p.id} className="cadre border border-black/5 bg-white p-4 pt-5 shadow-sm">
-            <div className="mb-3 flex items-center justify-between">
+          <div key={p.id} className="cadre">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
               <div className="flex items-center gap-3">
-                {p.logo_url && <img src={p.logo_url} alt="" className="h-10 w-10 object-contain" />}
+                {p.logo_url && <img src={p.logo_url} alt="" className="h-14 w-14 rounded-xl bg-white object-contain p-1" />}
                 <div>
-                  <p className="font-semibold text-encre">{p.nom}</p>
-                  {p.description && <p className="text-xs text-encre/60">{p.description}</p>}
+                  <p className="titre-carte">{p.nom}</p>
+                  {p.description && <p className="text-sm text-encre/75">{p.description}</p>}
                 </div>
               </div>
               <div className="flex gap-3">
-                <a href={`/gestion/partenaires/${p.id}`} className="text-xs font-medium text-primaire hover:underline">Modifier</a>
+                <a href={`/gestion/partenaires/${p.id}`} className="action">Modifier</a>
                 <form action={supprimerPartenaire}>
                   <input type="hidden" name="id" value={p.id} />
-                  <BoutonConfirmation message={`Supprimer définitivement le partenaire "${p.nom}" et ses annonces ?`} className="text-xs text-erreur hover:underline">
+                  <BoutonConfirmation message={`Supprimer définitivement le partenaire "${p.nom}" et ses annonces ?`} className="action action-danger">
                     Supprimer
                   </BoutonConfirmation>
                 </form>
@@ -60,30 +69,30 @@ export default async function PageGestionPartenaires() {
             </div>
 
             {/* Annonces de ce partenaire */}
-            <div className="ml-4 space-y-2 border-l border-black/10 pl-4">
-              <p className="text-xs font-medium text-encre/60">Annonces</p>
+            <div className="space-y-3 border-t border-trait pt-5">
+              <p className="text-sm font-medium text-encre/75">Annonces</p>
               {(p.annonces_partenaires ?? []).map((a: any) => (
-                <div key={a.id} className="flex items-center justify-between rounded-lg bg-fond-clair p-2 text-sm">
-                  <span className="text-encre/85">
+                <div key={a.id} className="flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-white px-4 py-2">
+                  <span className="text-encre/75">
                     {a.title}{' '}
                     <span className={`badge-statut ${a.status === 'published' ? 'badge-succes' : 'badge-neutre'}`}>
                       {a.status === 'published' ? 'Publiée' : 'Brouillon'}
                     </span>
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    <a href={`/gestion/partenaires/annonces/${a.id}`} className="text-xs font-medium text-primaire hover:underline">
+                    <a href={`/gestion/partenaires/annonces/${a.id}`} className="action">
                       Modifier
                     </a>
                     <form action={togglePublicationAnnonce}>
                       <input type="hidden" name="id" value={a.id} />
                       <input type="hidden" name="nouveauStatut" value={a.status === 'published' ? 'draft' : 'published'} />
-                      <button type="submit" className="text-xs font-medium text-primaire hover:underline">
+                      <button type="submit" className="action">
                         {a.status === 'published' ? 'Dépublier' : 'Publier'}
                       </button>
                     </form>
                     <form action={supprimerAnnonce}>
                       <input type="hidden" name="id" value={a.id} />
-                      <BoutonConfirmation message={`Supprimer définitivement l'annonce "${a.title}" ?`} className="text-xs text-erreur hover:underline">
+                      <BoutonConfirmation message={`Supprimer définitivement l'annonce "${a.title}" ?`} className="action action-danger">
                         Supprimer
                       </BoutonConfirmation>
                     </form>
@@ -93,13 +102,16 @@ export default async function PageGestionPartenaires() {
 
               <form action={creerAnnonce} className="space-y-2 pt-2">
                 <input type="hidden" name="partenaireId" value={p.id} />
-                <input name="title" placeholder="Titre de l'annonce" required className="champ !py-1.5 text-sm" />
-                <EditeurFormatte name="content" placeholder="Contenu de l'annonce" rows={3} required />
-                <input type="file" name="image" accept="image/*" className="champ-fichier" />
-                <label className="flex items-center gap-2 text-xs text-encre/85">
-                  <input type="checkbox" name="publier" className="accent-primaire" /> Publier immédiatement
+                <label className="block">
+                  <span className="etiquette">Titre de l'annonce</span>
+                  <input name="title" required className="champ" />
                 </label>
-                <button type="submit" className="bouton bouton-secondaire !py-1.5 text-xs">
+                <EditeurFormatte name="content" etiquette="Contenu de l'annonce" rows={3} required />
+                <input aria-label="Image de l'annonce" type="file" name="image" accept="image/*" className="champ-fichier" />
+                <label className="choix">
+                  <input type="checkbox" name="publier" /> Publier immédiatement
+                </label>
+                <button type="submit" className="bouton bouton-secondaire bouton-petit">
                   Ajouter l'annonce
                 </button>
               </form>

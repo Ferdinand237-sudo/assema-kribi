@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { envoyerMessagePrive, ajouterParticipant, retirerParticipant } from '../actions'
 import DiscussionPriveeFil from '@/components/discussion-privee-fil'
+import { Retour } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,40 +52,40 @@ export default async function PageDiscussionPrivee({
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] flex-col">
-      <div className="mx-auto flex w-full min-h-0 max-w-2xl flex-1 flex-col px-6 py-4">
-        <div className="mb-2 border-b border-black/10 pb-3">
-          <a href="/discussions" className="text-xs font-medium text-primaire hover:underline">← Discussions privées</a>
-          <h1 className="mt-1 font-display text-xl font-semibold text-encre">{forum.titre}</h1>
-          <p className="mt-1 text-xs text-encre/50">
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-5 pb-4 pt-3 sm:px-8">
+        <div className="mb-2 border-b border-trait pb-3">
+          <Retour href="/discussions">Discussions privées</Retour>
+          <h1 className="titre-carte !text-2xl">{forum.titre}</h1>
+          <p className="mt-1 text-encre/75">
             Créée par {(forum as any).profiles?.first_name} {(forum as any).profiles?.last_name}
             {participants && participants.length > 0 && (
-              <> · avec {(participants as any[]).map((p) => `${p.profiles?.first_name} ${p.profiles?.last_name}`).join(', ')}</>
+              <>, avec {(participants as any[]).map((p) => `${p.profiles?.first_name} ${p.profiles?.last_name}`).join(', ')}</>
             )}
           </p>
 
           {estCreateur && (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-xs font-medium text-primaire hover:underline">Gérer les participants</summary>
-              <div className="mt-2 space-y-2">
+            <details>
+              <summary className="action">Gérer les participants</summary>
+              <div className="cadre max-h-[40dvh] overflow-y-auto !py-3">
                 {(participants ?? []).map((p: any) => (
-                  <div key={p.id} className="flex items-center justify-between text-xs text-encre/70">
-                    <span>{p.profiles?.first_name} {p.profiles?.last_name}</span>
+                  <div key={p.id} className="flex items-center justify-between gap-3">
+                    <span className="min-w-0">{p.profiles?.first_name} {p.profiles?.last_name}</span>
                     <form action={retirerParticipant}>
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="forumId" value={forumId} />
-                      <button type="submit" className="text-erreur hover:underline">Retirer</button>
+                      <button type="submit" className="action action-danger">Retirer</button>
                     </form>
                   </div>
                 ))}
                 {profilsAAjouter.length > 0 && (
-                  <form action={ajouterParticipant} className="flex items-center gap-2">
+                  <form action={ajouterParticipant} className="flex items-center gap-2 pt-2">
                     <input type="hidden" name="forumId" value={forumId} />
-                    <select name="profileId" required className="champ !w-auto !py-1 text-xs">
+                    <select name="profileId" required aria-label="Membre à ajouter" className="champ min-w-0 flex-1">
                       {profilsAAjouter.map((p) => (
                         <option key={p.id} value={p.id}>{p.first_name} {p.last_name}</option>
                       ))}
                     </select>
-                    <button type="submit" className="bouton bouton-secondaire !py-1 text-xs">Ajouter</button>
+                    <button type="submit" className="bouton bouton-secondaire">Ajouter</button>
                   </form>
                 )}
               </div>

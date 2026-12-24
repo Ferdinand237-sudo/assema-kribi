@@ -7,6 +7,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
 import { useRef, useState } from 'react'
+import Icone from './icone'
 
 function BoutonBarre({
   actif,
@@ -27,9 +28,11 @@ function BoutonBarre({
       title={titre}
       disabled={desactive}
       onClick={onClick}
-      className={`flex h-7 min-w-7 items-center justify-center rounded px-1 text-sm transition-colors disabled:opacity-30 ${
-        actif ? 'bg-primaire text-white' : 'text-encre/80 hover:bg-white'
+      className={`flex h-10 min-w-10 items-center justify-center rounded-full px-1 transition-colors disabled:opacity-30 ${
+        actif ? 'bg-primaire-fonce text-white' : 'hover:bg-white'
       }`}
+      aria-label={titre}
+      aria-pressed={actif}
     >
       {children}
     </button>
@@ -40,6 +43,7 @@ export default function EditeurFormatte({
   name,
   defaultValue,
   placeholder,
+  etiquette,
   rows = 6,
   required = false,
   televerserImage,
@@ -47,6 +51,8 @@ export default function EditeurFormatte({
   name: string
   defaultValue?: string
   placeholder?: string
+  /** Nom du champ, affiché au-dessus et lu par les lecteurs d'écran */
+  etiquette?: string
   rows?: number
   required?: boolean
   televerserImage?: (formData: FormData) => Promise<{ url: string } | { erreur: string }>
@@ -66,14 +72,19 @@ export default function EditeurFormatte({
     ],
     content: defaultValue ?? '',
     editorProps: {
-      attributes: { class: 'contenu-riche focus:outline-none' },
+      attributes: {
+        class: 'contenu-riche focus:outline-none',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': etiquette ?? placeholder ?? 'Texte',
+      },
     },
     onUpdate: ({ editor }) => setHtml(editor.getHTML()),
   })
 
   if (!editor) {
     return (
-      <div className="overflow-hidden rounded-lg border border-[#D1D9E0]">
+      <div className="overflow-hidden rounded-3xl border border-[#8CA0B5] bg-white focus-within:border-primaire-fonce focus-within:shadow-[0_0_0_3px_rgb(46_155_224/0.3)]">
         <div style={{ minHeight: `${rows * 1.6}rem` }} className="p-3 text-sm text-encre/40">Chargement de l'éditeur...</div>
       </div>
     )
@@ -109,8 +120,10 @@ export default function EditeurFormatte({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[#D1D9E0]">
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#D1D9E0] bg-fond-clair p-1.5">
+    <div>
+      {etiquette && <p className="etiquette">{etiquette}</p>}
+    <div className="overflow-hidden rounded-3xl border border-[#8CA0B5] bg-white focus-within:border-primaire-fonce focus-within:shadow-[0_0_0_3px_rgb(46_155_224/0.3)]">
+      <div className="flex flex-wrap items-center gap-1 border-b border-trait bg-fond-clair p-1.5">
         <select
           value={
             editor.isActive('heading', { level: 1 }) ? '1'
@@ -123,7 +136,8 @@ export default function EditeurFormatte({
             if (v === 'p') editor.chain().focus().setParagraph().run()
             else editor.chain().focus().toggleHeading({ level: Number(v) as 1 | 2 | 3 }).run()
           }}
-          className="h-7 rounded border-0 bg-white px-1 text-xs text-encre/80"
+          aria-label="Style du texte"
+          className="h-10 rounded-full border-0 bg-white px-3"
         >
           <option value="p">Texte normal</option>
           <option value="1">Titre 1</option>
@@ -131,7 +145,7 @@ export default function EditeurFormatte({
           <option value="3">Titre 3</option>
         </select>
 
-        <span className="mx-1 h-5 w-px bg-black/10" />
+        <span className="mx-1 h-5 w-px bg-trait" />
 
         <BoutonBarre titre="Gras" actif={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>
           <span className="font-semibold">G</span>
@@ -140,22 +154,22 @@ export default function EditeurFormatte({
           <span className="italic">I</span>
         </BoutonBarre>
 
-        <span className="mx-1 h-5 w-px bg-black/10" />
+        <span className="mx-1 h-5 w-px bg-trait" />
 
         <BoutonBarre titre="Aligner à gauche" actif={editor.isActive({ textAlign: 'left' })} onClick={() => editor.chain().focus().setTextAlign('left').run()}>
-          ⬅
+          <Icone nom="gauche" />
         </BoutonBarre>
         <BoutonBarre titre="Centrer" actif={editor.isActive({ textAlign: 'center' })} onClick={() => editor.chain().focus().setTextAlign('center').run()}>
-          ↔
+          <Icone nom="centre" />
         </BoutonBarre>
         <BoutonBarre titre="Justifier" actif={editor.isActive({ textAlign: 'justify' })} onClick={() => editor.chain().focus().setTextAlign('justify').run()}>
-          ≡
+          <Icone nom="justifie" />
         </BoutonBarre>
 
-        <span className="mx-1 h-5 w-px bg-black/10" />
+        <span className="mx-1 h-5 w-px bg-trait" />
 
         <BoutonBarre titre="Liste à puces" actif={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-          •
+          <Icone nom="liste" />
         </BoutonBarre>
         <BoutonBarre titre="Liste numérotée" actif={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
           1.
@@ -167,18 +181,18 @@ export default function EditeurFormatte({
           ―
         </BoutonBarre>
         <BoutonBarre titre="Lien" actif={editor.isActive('link')} onClick={definirLien}>
-          🔗
+          <Icone nom="lien" />
         </BoutonBarre>
 
         {televerserImage && (
           <>
-            <span className="mx-1 h-5 w-px bg-black/10" />
+            <span className="mx-1 h-5 w-px bg-trait" />
             <BoutonBarre
               titre="Insérer une image"
               desactive={envoiImageEnCours}
               onClick={() => entreeFichierRef.current?.click()}
             >
-              {envoiImageEnCours ? '…' : '🖼️'}
+              {envoiImageEnCours ? '…' : <Icone nom="photo" />}
             </BoutonBarre>
             <input
               ref={entreeFichierRef}
@@ -191,7 +205,7 @@ export default function EditeurFormatte({
         )}
       </div>
 
-      <EditorContent editor={editor} style={{ minHeight: `${rows * 1.6}rem` }} className="p-3" />
+      <EditorContent editor={editor} style={{ minHeight: `${rows * 1.6}rem` }} className="px-4 py-3" />
 
       {/* Champ réellement soumis avec le formulaire : masqué visuellement mais toujours
           validable (contrairement à display:none / type=hidden, exclus de la validation native). */}
@@ -204,6 +218,7 @@ export default function EditeurFormatte({
         aria-hidden="true"
         className="sr-only"
       />
+    </div>
     </div>
   )
 }

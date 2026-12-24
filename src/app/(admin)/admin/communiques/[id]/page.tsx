@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { modifierCommunique } from '../actions'
 import EditeurFormatte from '@/components/editeur-formatte'
 import BoutonEnvoi from '@/components/bouton-envoi'
+import { Retour } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,60 +32,69 @@ export default async function PageModifierCommunique({
     : ''
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-      <a href="/admin/communiques" className="text-xs font-medium text-primaire hover:underline">← Communiqués & diffusion</a>
-      <h1 className="mb-6 mt-2 font-display text-2xl font-semibold text-encre sm:text-3xl">Modifier le communiqué</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <Retour href="/admin/communiques">Communiqués & diffusion</Retour>
+      <h1 className="titre-section mb-8">Modifier le communiqué</h1>
 
-      <form action={modifierCommunique} className="cadre space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
+      <form action={modifierCommunique} className="cadre space-y-4">
         <input type="hidden" name="communiqueId" value={communique.id} />
-        <input name="title" defaultValue={communique.title} placeholder="Titre" required className="champ" />
-        <EditeurFormatte name="content" defaultValue={communique.content} placeholder="Contenu" rows={5} required />
+        <label className="block">
+          <span className="etiquette">Titre</span>
+          <input name="title" defaultValue={communique.title} required className="champ" />
+        </label>
+        <EditeurFormatte name="content" defaultValue={communique.content} etiquette="Contenu" rows={5} required />
 
-        <div className="space-y-2 border-t border-black/10 pt-3">
-          <p className="text-sm font-medium text-encre">Rencontre liée (optionnel)</p>
-          <p className="text-xs text-encre/60">Si ce communiqué annonce un évènement, indique la date et le lieu pour qu'ils soient bien visibles.</p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="space-y-3 border-t border-trait pt-5">
+          <p className="font-medium">Rencontre liée (optionnel)</p>
+          <p className="text-sm text-encre/75">Si ce communiqué annonce un évènement, indique la date et le lieu pour qu'ils soient bien visibles.</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs text-encre/60">Date de l'évènement</label>
-              <input name="date_evenement" type="datetime-local" defaultValue={dateEvenementLocale} className="champ" />
+              <label htmlFor="date_evenement" className="etiquette">Date de l'évènement</label>
+              <input id="date_evenement" name="date_evenement" type="datetime-local" defaultValue={dateEvenementLocale} className="champ" />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-encre/60">Lieu</label>
-              <input name="lieu_evenement" defaultValue={communique.lieu_evenement ?? ''} placeholder="ex : Salle des fêtes de Kribi" className="champ" />
+              <label htmlFor="lieu_evenement" className="etiquette">Lieu</label>
+              <input id="lieu_evenement" name="lieu_evenement" defaultValue={communique.lieu_evenement ?? ''} placeholder="ex : Salle des fêtes de Kribi" className="champ" />
             </div>
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-black/10 pt-3">
-          <p className="text-sm font-medium text-encre">Canaux de diffusion (cumulables)</p>
+        <div className="space-y-3 border-t border-trait pt-5">
+          <p className="font-medium">Canaux de diffusion (cumulables)</p>
 
-          <label className="flex items-center gap-2 text-sm text-encre/85">
-            <input type="checkbox" name="canal_public" defaultChecked={communique.canal_public} className="accent-primaire" /> Public (visible sur l'accueil)
+          <label className="choix">
+            <input type="checkbox" name="canal_public" defaultChecked={communique.canal_public}  /> Public (visible sur l'accueil)
           </label>
-          <label className="flex items-center gap-2 text-sm text-encre/85">
-            <input type="checkbox" name="canal_bureau" defaultChecked={communique.canal_bureau} className="accent-primaire" /> Bureau exécutif uniquement
+          <label className="choix">
+            <input type="checkbox" name="canal_bureau" defaultChecked={communique.canal_bureau}  /> Bureau exécutif uniquement
           </label>
 
-          <div className="flex items-center gap-2 text-sm text-encre/85">
-            <label>Commission spécifique :</label>
-            <select name="canal_commission_id" defaultValue={communique.canal_commission_id ?? ''} className="champ !w-auto !py-1.5 text-sm">
-              <option value="">— aucune —</option>
+          <div>
+            <label htmlFor="canal_commission_id" className="etiquette">Commission spécifique</label>
+            <select id="canal_commission_id" name="canal_commission_id" defaultValue={communique.canal_commission_id ?? ''} className="champ">
+              <option value="">Aucune</option>
               {commissions?.map((c) => (
                 <option key={c.id} value={c.id}>{c.nom}</option>
               ))}
             </select>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-encre/85">
-            <input type="checkbox" name="canal_groupe_cible" defaultChecked={communique.canal_groupe_cible} className="accent-primaire" /> Message de groupe ciblé (messagerie)
+          <label className="choix">
+            <input type="checkbox" name="canal_groupe_cible" defaultChecked={communique.canal_groupe_cible}  /> Message de groupe ciblé (messagerie)
           </label>
 
-          <div className="ml-6 space-y-2 rounded-lg bg-fond-clair p-3 text-sm">
-            <p className="text-xs text-encre/60">Filtres pour le groupe ciblé (laisser vide = tout le monde) :</p>
-            <input name="critere_niveau" defaultValue={criteres.niveau_etude ?? ''} placeholder="Niveau d'étude (ex: Terminale)" className="champ !py-1.5 text-sm" />
-            <input name="critere_filiere" defaultValue={criteres.filiere ?? ''} placeholder="Filière (ex: Génie Numérique)" className="champ !py-1.5 text-sm" />
-            <select name="critere_commission_id" defaultValue={criteres.commission_id ?? ''} className="champ !py-1.5 text-sm">
-              <option value="">— toutes commissions —</option>
+          <div className="space-y-4 rounded-3xl bg-white p-4 sm:p-5">
+            <p className="text-sm text-encre/75">Filtres pour le groupe ciblé (laisser vide = tout le monde) :</p>
+            <label className="block">
+              <span className="etiquette">Niveau d'étude</span>
+              <input name="critere_niveau" defaultValue={criteres.niveau_etude ?? ''} placeholder="ex : Terminale" className="champ" />
+            </label>
+            <label className="block">
+              <span className="etiquette">Filière</span>
+              <input name="critere_filiere" defaultValue={criteres.filiere ?? ''} placeholder="ex : Génie Numérique" className="champ" />
+            </label>
+            <select aria-label="Commission à cibler" name="critere_commission_id" defaultValue={criteres.commission_id ?? ''} className="champ">
+              <option value="">Toutes les commissions</option>
               {commissions?.map((c) => (
                 <option key={c.id} value={c.id}>{c.nom}</option>
               ))}

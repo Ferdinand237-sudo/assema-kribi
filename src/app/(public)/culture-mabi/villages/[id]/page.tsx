@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Portrait } from '@/components/page'
+import Galerie from '@/components/galerie-medias'
 import { notFound } from 'next/navigation'
 import ContenuFormatte from '@/components/contenu-formatte'
 import ZoomableImage from '@/components/zoomable-image'
@@ -52,70 +54,68 @@ export default async function PageVillage({
   if (!village) notFound()
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
-      <a href="/culture-mabi/villages" className="text-xs font-medium text-primaire hover:underline">← Tous les villages</a>
-      <h1 className="mb-2 mt-2 font-display text-3xl font-semibold text-encre">{village.nom}</h1>
-      {village.population_estimee && (
-        <p className="mb-4 font-mono text-sm text-encre/60">Population estimée : ~{village.population_estimee} habitants</p>
-      )}
+    <Page>
+      <EnTete
+        titre={village.nom}
+        intro={village.population_estimee ? `Population estimée : environ ${village.population_estimee} habitants` : undefined}
+        retour={{ href: '/culture-mabi/villages', label: 'Tous les villages' }}
+      />
 
-      {village.description && <p className="mb-6 text-encre/80">{village.description}</p>}
+      {village.village_medias?.length > 0 && <Galerie medias={village.village_medias} alt={village.nom} />}
 
-      {village.village_medias?.length > 0 && (
-        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {village.village_medias.map((m: any) => (
-            <div key={m.id}>
-              <ZoomableImage src={m.url} alt={m.legende || village.nom} className="h-32 w-full rounded-lg object-cover" />
-              {m.legende && <p className="mt-1 text-xs text-encre/60">{m.legende}</p>}
-            </div>
-          ))}
+      <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+        <div className="min-w-0 space-y-10 text-lg">
+          {village.description && <p>{village.description}</p>}
+          {village.histoire && (
+            <section>
+              <h2 className="titre-section mb-3">Histoire</h2>
+              <ContenuFormatte texte={village.histoire} />
+            </section>
+          )}
         </div>
-      )}
 
-      {village.latitude != null && village.longitude != null && (
-        <div className="mb-8">
-          <CartePosition latitude={village.latitude} longitude={village.longitude} />
+        <div className="min-w-0 space-y-8">
+          {village.chef_nom && (
+            <section className="cadre">
+              <div className="flex items-center gap-4">
+                {village.chef_photo_url ? (
+                  <ZoomableImage src={village.chef_photo_url} alt={village.chef_nom} className="h-20 w-20 flex-shrink-0 rounded-full object-cover" />
+                ) : (
+                  <Portrait nom={village.chef_nom} className="h-20 w-20 !bg-white text-3xl" />
+                )}
+                <div className="min-w-0">
+                  <h2 className="titre-carte">{village.chef_nom}</h2>
+                  <p className="text-encre/75">Chef du village</p>
+                </div>
+              </div>
+              {village.chef_bio && <div className="mt-3"><ContenuFormatte texte={village.chef_bio} /></div>}
+            </section>
+          )}
+          {village.latitude != null && village.longitude != null && (
+            <CartePosition latitude={village.latitude} longitude={village.longitude} />
+          )}
         </div>
-      )}
-
-      {village.histoire && (
-        <section className="mb-8">
-          <h2 className="mb-2 font-display text-xl font-semibold text-primaire">Histoire</h2>
-          <ContenuFormatte texte={village.histoire} />
-        </section>
-      )}
-
-      {village.chef_nom && (
-        <section className="mb-8 rounded-lg border border-black/5 bg-fond-clair p-4">
-          <h2 className="mb-3 font-display text-xl font-semibold text-primaire">Autorité traditionnelle</h2>
-          <div className="flex items-center gap-3">
-            {village.chef_photo_url && (
-              <ZoomableImage src={village.chef_photo_url} alt={village.chef_nom} className="h-16 w-16 rounded-full object-cover" />
-            )}
-            <div>
-              <p className="font-semibold text-encre">{village.chef_nom}</p>
-              <p className="text-xs text-encre/60">Chef du village</p>
-            </div>
-          </div>
-          {village.chef_bio && <div className="mt-3 text-sm text-encre/80"><ContenuFormatte texte={village.chef_bio} /></div>}
-        </section>
-      )}
+      </div>
 
       {village.village_chefferie_membres?.length > 0 && (
-        <section>
-          <h2 className="mb-3 font-display text-xl font-semibold text-primaire">Membres de la chefferie</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+        <section className="mt-16">
+          <h2 className="titre-section mb-8">Membres de la chefferie</h2>
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
             {village.village_chefferie_membres.map((m: any) => (
-              <div key={m.id} className="rounded-lg border border-black/5 bg-white p-3 text-center shadow-sm">
-                {m.photo_url && <ZoomableImage src={m.photo_url} alt="" className="mx-auto mb-2 h-14 w-14 rounded-full object-cover" />}
-                <p className="font-medium text-encre">{m.nom}</p>
-                {m.fonction && <p className="text-xs text-primaire">{m.fonction}</p>}
-                {m.bio && <p className="mt-1 text-xs text-encre/60">{m.bio}</p>}
+              <div key={m.id} className="text-center">
+                {m.photo_url ? (
+                  <ZoomableImage src={m.photo_url} alt="" className="mx-auto h-28 w-28 rounded-full object-cover" />
+                ) : (
+                  <Portrait nom={m.nom} className="mx-auto h-28 w-28 text-4xl" />
+                )}
+                <p className="mt-3 text-lg font-semibold leading-snug">{m.nom}</p>
+                {m.fonction && <p className="font-medium text-primaire-fonce">{m.fonction}</p>}
+                {m.bio && <p className="mt-1 text-encre/75">{m.bio}</p>}
               </div>
             ))}
           </div>
         </section>
       )}
-    </div>
+    </Page>
   )
 }

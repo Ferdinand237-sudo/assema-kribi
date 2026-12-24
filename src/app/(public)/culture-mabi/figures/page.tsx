@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { EnTete, Page, Portrait, Vide } from '@/components/page'
 import Reveal from '@/components/reveal'
-import ZoomableImage from '@/components/zoomable-image'
 import { extraireTexte } from '@/lib/texte'
 import type { Metadata } from 'next'
 
@@ -26,44 +26,38 @@ export default async function PageFiguresMabi() {
     .order('nom')
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12">
-      <a href="/culture-mabi" className="text-xs font-medium text-primaire hover:underline">← Culture Mabi</a>
-      <h1 className="mb-2 mt-2 font-display text-3xl font-semibold text-encre">Grandes figures Mabi</h1>
-      <p className="mb-8 text-encre/70">Les élites, sages et héros qui ont marqué l'histoire de notre peuple.</p>
-
+    <Page>
+      <EnTete
+        titre="Grandes figures Mabi"
+        intro="Les élites, sages et héros qui ont marqué l'histoire de notre peuple."
+        retour={{ href: '/culture-mabi', label: 'Culture Mabi' }}
+      />
       {figures && figures.length > 0 ? (
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
           {figures.map((f, i) => (
-            <Reveal key={f.id} delayMs={i * 80}>
-              <a href={`/culture-mabi/figures/${f.id}`} className="carte-interactive block h-full border border-black/5 bg-white p-4 shadow-sm">
-                <div className="flex items-center gap-3">
-                  {f.photo_url && <ZoomableImage src={f.photo_url} alt={f.nom} className="h-16 w-16 rounded-full object-cover" />}
-                  <div>
-                    <p className="font-semibold text-encre">{f.nom}</p>
-                    <p className="text-xs text-encre/60">
-                      {f.village}
-                      {f.village && ' · '}
-                      <span className={f.vivant ? 'text-succes' : 'text-encre/60'}>
-                        {f.vivant ? 'En vie' : 'Décédé(e)'}
-                      </span>
+            <Reveal key={f.id} delayMs={(i % 2) * 80}>
+              <a href={`/culture-mabi/figures/${f.id}`} className="carte-interactive !flex gap-5 sm:gap-7">
+                <Portrait src={f.photo_url} nom={f.nom} className="h-24 w-24 text-4xl sm:h-36 sm:w-36" />
+                <div className="min-w-0 self-center">
+                  <h2 className="titre-carte">{f.nom}</h2>
+                  <p className="text-encre/75">
+                    {[f.village, f.vivant ? 'en vie' : 'décédé(e)'].filter(Boolean).join(', ')}
+                  </p>
+                  {(f.date_naissance || f.date_deces) && (
+                    <p className="text-encre/75">
+                      {formaterDate(f.date_naissance)}
+                      {!f.vivant && f.date_deces && ` – ${formaterDate(f.date_deces)}`}
                     </p>
-                    {(f.date_naissance || f.date_deces) && (
-                      <p className="font-mono text-xs text-encre/40">
-                        {formaterDate(f.date_naissance)}
-                        {!f.vivant && f.date_deces && ` — ${formaterDate(f.date_deces)}`}
-                      </p>
-                    )}
-                  </div>
+                  )}
+                  {f.biographie && <p className="mt-2 line-clamp-3">{extraireTexte(f.biographie, 160)}</p>}
                 </div>
-                {f.biographie && <p className="mt-3 line-clamp-2 text-sm text-encre/70">{extraireTexte(f.biographie, 160)}</p>}
-                <p className="mt-2 text-xs font-medium text-primaire">Voir la biographie →</p>
               </a>
             </Reveal>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-encre/60">Aucune figure enregistrée pour le moment.</p>
+        <Vide icone="personne">Aucune figure enregistrée pour le moment.</Vide>
       )}
-    </div>
+    </Page>
   )
 }

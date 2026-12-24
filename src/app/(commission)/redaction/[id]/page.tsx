@@ -22,13 +22,16 @@ export default async function PageModifierArticle({
   if (!article || article.author_id !== profile.id) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="mb-6 font-display text-2xl font-semibold text-encre">Modifier l'article</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <h1 className="titre-section mb-8">Modifier l'article</h1>
 
-      <form action={modifierArticle} className="cadre space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
+      <form action={modifierArticle} className="cadre space-y-4">
         <input type="hidden" name="articleId" value={article.id} />
-        <input name="title" defaultValue={article.title} required className="champ" />
-        <EditeurFormatte name="content" defaultValue={article.content} placeholder="Contenu de l'article" required televerserImage={uploaderImageContenu} />
+        <label className="block">
+          <span className="etiquette">Titre</span>
+          <input name="title" defaultValue={article.title} required className="champ" />
+        </label>
+        <EditeurFormatte name="content" defaultValue={article.content} etiquette="Contenu de l'article" required televerserImage={uploaderImageContenu} />
         <div className="flex flex-wrap gap-2">
           {article.status === 'published' ? (
             <BoutonEnvoi name="_action" value="publier_directement" className="bouton bouton-primaire" texteEnvoi="Enregistrement...">

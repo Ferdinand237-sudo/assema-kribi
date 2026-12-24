@@ -4,6 +4,7 @@ import { modifierVillage } from '../actions'
 import EditeurFormatte from '@/components/editeur-formatte'
 import BoutonEnvoi from '@/components/bouton-envoi'
 import CartePosition from '@/components/carte-position'
+import { Retour } from '@/components/page'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,26 +25,39 @@ export default async function PageModifierVillage({
   if (!village) notFound()
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-      <a href="/gestion/villages-mabi" className="text-xs font-medium text-primaire hover:underline">← Villages Mabi</a>
-      <h1 className="mb-6 mt-2 font-display text-2xl font-semibold text-encre sm:text-3xl">Modifier le village</h1>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <Retour href="/gestion/villages-mabi">Villages Mabi</Retour>
+      <h1 className="titre-section mb-8">Modifier le village</h1>
 
-      <form action={modifierVillage} className="cadre space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
+      <form action={modifierVillage} className="cadre space-y-4">
         <input type="hidden" name="id" value={village.id} />
-        <input name="nom" defaultValue={village.nom} placeholder="Nom du village" required className="champ" />
-        <textarea name="description" defaultValue={village.description ?? ''} placeholder="Description courte" rows={2} className="champ" />
-        <EditeurFormatte name="histoire" defaultValue={village.histoire ?? ''} placeholder="Histoire du village" rows={4} />
-        <input name="populationEstimee" type="number" defaultValue={village.population_estimee ?? ''} placeholder="Population estimée" className="champ" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input name="chefNom" defaultValue={village.chef_nom ?? ''} placeholder="Nom du chef" className="champ" />
+        <label className="block">
+          <span className="etiquette">Nom du village</span>
+          <input name="nom" defaultValue={village.nom} required className="champ" />
+        </label>
+        <label className="block">
+          <span className="etiquette">Description courte</span>
+          <textarea name="description" defaultValue={village.description ?? ''} rows={2} className="champ" />
+        </label>
+        <EditeurFormatte name="histoire" defaultValue={village.histoire ?? ''} etiquette="Histoire du village" rows={4} />
+        <label className="block">
+          <span className="etiquette">Population estimée</span>
+          <input name="populationEstimee" type="number" defaultValue={village.population_estimee ?? ''} className="champ" />
+        </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="etiquette">Nom du chef</span>
+            <input name="chefNom" defaultValue={village.chef_nom ?? ''} className="champ" />
+          </label>
           <div>
+            <label htmlFor="chefPhoto" className="etiquette">Photo du chef</label>
             {village.chef_photo_url && <img src={village.chef_photo_url} alt="" className="mb-2 h-10 w-10 rounded-full object-cover" />}
-            <input type="file" name="chefPhoto" accept="image/*" className="champ-fichier" />
+            <input id="chefPhoto" type="file" name="chefPhoto" accept="image/*" className="champ-fichier" />
           </div>
         </div>
-        <EditeurFormatte name="chefBio" defaultValue={village.chef_bio ?? ''} placeholder="Petite bio du chef" rows={2} />
+        <EditeurFormatte name="chefBio" defaultValue={village.chef_bio ?? ''} etiquette="Petite bio du chef" rows={2} />
         <div>
-          <label className="mb-1 block text-xs text-encre/60">Position sur la carte</label>
+          <p className="etiquette">Position sur la carte</p>
           <CartePosition modifiable latitude={village.latitude} longitude={village.longitude} />
         </div>
         <BoutonEnvoi texteEnvoi="Enregistrement...">Enregistrer les modifications</BoutonEnvoi>

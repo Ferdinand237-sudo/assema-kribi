@@ -14,31 +14,37 @@ export default async function PageGestionFigures() {
     .order('nom')
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="mb-2 font-display text-2xl font-semibold text-encre sm:text-3xl">Grandes figures Mabi</h1>
-      <p className="mb-6 text-sm text-encre/60">Les élites et héros historiques de la communauté.</p>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+      <h1 className="titre-section mb-2">Grandes figures Mabi</h1>
+      <p className="mb-6 text-encre/75">Les élites et héros historiques de la communauté.</p>
 
-      <form action={creerFigure} className="cadre mb-10 space-y-3 border border-black/10 bg-white p-4 pt-5 shadow-sm">
-        <h2 className="font-semibold text-encre">Nouvelle figure</h2>
-        <input name="nom" placeholder="Nom complet" required className="champ" />
-        <EditeurFormatte name="biographie" placeholder="Biographie" rows={5} />
-        <input name="village" placeholder="Village d'origine" className="champ" />
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <form action={creerFigure} className="cadre mb-12 space-y-4">
+        <h2 className="titre-carte">Nouvelle figure</h2>
+        <label className="block">
+          <span className="etiquette">Nom complet</span>
+          <input name="nom" required className="champ" />
+        </label>
+        <EditeurFormatte name="biographie" etiquette="Biographie" rows={5} />
+        <label className="block">
+          <span className="etiquette">Village d'origine</span>
+          <input name="village" className="champ" />
+        </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs text-encre/60">Date de naissance</label>
-            <input name="dateNaissance" type="date" className="champ" />
+            <label htmlFor="dateNaissance" className="etiquette">Date de naissance</label>
+            <input id="dateNaissance" name="dateNaissance" type="date" className="champ" />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-encre/60">Date de décès (si applicable)</label>
-            <input name="dateDeces" type="date" className="champ" />
+            <label htmlFor="dateDeces" className="etiquette">Date de décès (si applicable)</label>
+            <input id="dateDeces" name="dateDeces" type="date" className="champ" />
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm text-encre/85">
-          <input type="checkbox" name="vivant" defaultChecked className="accent-primaire" /> Toujours en vie
+        <label className="choix">
+          <input type="checkbox" name="vivant" defaultChecked  /> Toujours en vie
         </label>
         <div>
-          <label className="mb-1 block text-xs text-encre/60">Photo</label>
-          <input type="file" name="photo" accept="image/*" className="champ-fichier" />
+          <label htmlFor="photo" className="etiquette">Photo</label>
+          <input id="photo" type="file" name="photo" accept="image/*" className="champ-fichier" />
         </div>
         <button type="submit" className="bouton bouton-primaire">
           Ajouter
@@ -47,22 +53,21 @@ export default async function PageGestionFigures() {
 
       <div className="space-y-2">
         {figures?.map((f) => (
-          <div key={f.id} className="cadre flex items-center justify-between border border-black/5 bg-white p-3 pt-4 shadow-sm">
+          <div key={f.id} className="cadre flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
             <div className="flex items-center gap-3">
               {f.photo_url && <img src={f.photo_url} alt="" className="h-10 w-10 rounded-full object-cover" />}
               <div>
-                <p className="font-medium text-encre">{f.nom}</p>
-                <p className="text-xs text-encre/60">
-                  {f.village && `${f.village} · `}
-                  {f.vivant ? 'En vie' : 'Décédé(e)'}
+                <p className="font-medium">{f.nom}</p>
+                <p className="text-sm text-encre/75">
+                  {[f.village, f.vivant ? 'en vie' : 'décédé(e)'].filter(Boolean).join(', ')}
                 </p>
               </div>
             </div>
             <div className="flex gap-3">
-              <a href={`/gestion/figures-mabi/${f.id}`} className="text-xs font-medium text-primaire hover:underline">Modifier</a>
+              <a href={`/gestion/figures-mabi/${f.id}`} className="action">Modifier</a>
               <form action={supprimerFigure}>
                 <input type="hidden" name="id" value={f.id} />
-                <BoutonConfirmation message={`Supprimer définitivement "${f.nom}" ?`} className="text-xs text-erreur hover:underline">
+                <BoutonConfirmation message={`Supprimer définitivement "${f.nom}" ?`} className="action action-danger">
                   Supprimer
                 </BoutonConfirmation>
               </form>
@@ -70,7 +75,7 @@ export default async function PageGestionFigures() {
           </div>
         ))}
         {(!figures || figures.length === 0) && (
-          <p className="text-sm text-encre/60">Aucune figure enregistrée pour le moment.</p>
+          <p className="text-encre/75">Aucune figure enregistrée pour le moment.</p>
         )}
       </div>
     </div>

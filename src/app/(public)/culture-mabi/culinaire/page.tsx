@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page } from '@/components/page'
+import { Page } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import ListeArticles from '@/components/liste-articles'
 import type { Metadata } from 'next'
 
@@ -22,8 +23,7 @@ export default async function PageArtsCulinaires() {
     .order('published_at', { ascending: false })
 
   return (
-    <Page>
-      <EnTete titre="Arts culinaires Mabi" intro="Recettes, saveurs et traditions culinaires de notre peuple." retour={{ href: '/culture-mabi', label: 'Culture Mabi' }} />
+    <Page banniere={<Banniere photo="lobe-rapides" titre="Arts culinaires Mabi" intro="Recettes, saveurs et traditions culinaires de notre peuple." retour={{ href: '/culture-mabi', label: 'Culture Mabi' }} />}>
       <ListeArticles articles={articles} icone="cuisine" vide="Aucun article culinaire publié pour le moment." />
     </Page>
   )

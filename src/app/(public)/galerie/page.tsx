@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Vide, Vignette } from '@/components/page'
+import { Page, Vide, Vignette } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import Reveal from '@/components/reveal'
 
 export const dynamic = 'force-dynamic'
@@ -13,8 +14,7 @@ export default async function PageGalerie() {
     .order('created_at', { ascending: false })
 
   return (
-    <Page>
-      <EnTete titre="Galerie" intro="Les souvenirs en images de la communauté ASSEMA." />
+    <Page banniere={<Banniere photo="lobe-cascade" titre="Galerie" intro="Les souvenirs en images de la communauté ASSEMA." />}>
       {albums && albums.length > 0 ? (
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {albums.map((album: any, i: number) => {

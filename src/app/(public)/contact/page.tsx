@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { Alerte, EnTete, Page } from '@/components/page'
+import { Alerte, Page } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import Icone from '@/components/icone'
 import BoutonEnvoi from '@/components/bouton-envoi'
 import { envoyerMessageContact } from './actions'
@@ -18,8 +19,7 @@ export default async function PageContact({
   const c = (data?.contenu ?? {}) as Record<string, string>
 
   return (
-    <Page>
-      <EnTete titre="Contact" />
+    <Page banniere={<Banniere photo="lobe-pirogue" titre="Contact" intro="Une question, une idée, une envie de participer ? Écris-nous." />}>
       <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div className="text-lg">
           {c.intro && <ContenuFormatte texte={c.intro} />}

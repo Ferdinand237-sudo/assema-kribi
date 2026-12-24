@@ -8,7 +8,7 @@ export default async function SiteFooter() {
   const c = data?.contenu ?? {}
 
   return (
-    <footer className="text-white">
+    <footer className="pied relative z-10 text-white">
       <svg viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true" className="block h-10 w-full sm:h-16">
         <path d="M0 71V30c120-34 240-34 360 0s240 34 360 0 240-34 360 0 240 34 360 0v41Z" fill="var(--couleur-encre)" />
       </svg>
@@ -49,6 +49,7 @@ export default async function SiteFooter() {
           <div className="flex flex-wrap gap-x-6">
             <a href="/confidentialite" className="pied-lien">Confidentialité et propriétés</a>
             <a href="/conditions-utilisation" className="pied-lien">Conditions d'utilisation</a>
+            <a href="/confidentialite#credits-photo" className="pied-lien">Crédits photo</a>
           </div>
         </div>
       </div>

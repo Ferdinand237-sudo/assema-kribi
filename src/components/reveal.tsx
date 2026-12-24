@@ -36,16 +36,12 @@ export default function Reveal({
           observer.unobserve(el)
         }
       },
-      { threshold: 0.15 }
+      { rootMargin: '0px 0px -8% 0px' }
     )
     observer.observe(el)
 
-    // Filet de sécurité : si l'observer ne se déclenche jamais, on affiche quand même.
-    const filet = setTimeout(() => setEtat('visible'), 1500)
-
     return () => {
       observer.disconnect()
-      clearTimeout(filet)
     }
   }, [])
 

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Vide, Vignette } from '@/components/page'
+import { Page, Vide, Vignette } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import { extraireTexte } from '@/lib/texte'
 import Reveal from '@/components/reveal'
 
@@ -14,8 +15,7 @@ export default async function PageProjets() {
     .order('created_at', { ascending: false })
 
   return (
-    <Page>
-      <EnTete titre="Projets réalisés" />
+    <Page banniere={<Banniere photo="lobe-riviere" titre="Projets réalisés" intro="Ce que l'ASSEMA a mené à bien, sur le terrain et avec ses membres." />}>
       {projets && projets.length > 0 ? (
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {projets.map((p: any, i: number) => (

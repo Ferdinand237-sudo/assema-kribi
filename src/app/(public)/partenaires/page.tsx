@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Portrait, TitreSection, Vide, Vignette } from '@/components/page'
+import { Page, Portrait, TitreSection, Vide, Vignette } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import Icone from '@/components/icone'
 import Reveal from '@/components/reveal'
 import { extraireTexte } from '@/lib/texte'
@@ -27,8 +28,7 @@ export default async function PagePartenaires() {
   ])
 
   return (
-    <Page>
-      <EnTete titre="Nos partenaires" />
+    <Page banniere={<Banniere photo="lobe-pirogue" titre="Nos partenaires" intro="Celles et ceux qui avancent avec les étudiants Mabi." />}>
       {partenaires && partenaires.length > 0 ? (
         <div className="mb-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {partenaires.map((p, i) => {

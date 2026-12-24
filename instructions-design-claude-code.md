@@ -41,7 +41,7 @@ Les polices sont chargées via `next/font/google` dans `layout.tsx`. Les tailles
 
 ## 3. Animations et micro-interactions (obligatoire, mais avec retenue)
 
-Seules ces 4 animations sont demandées. **N'en ajoute pas d'autres** — le site ne doit pas donner une impression de gadget ou d'excès.
+Les animations accompagnent la découverte du site : ouverture en pleine image (`Banniere`), texte qui s'éclaire et chapitres superposés au défilement sur l'accueil, fondu entre les pages. Tout est désactivé pour les personnes qui demandent moins de mouvement, et tout reste lisible sans JavaScript.
 
 ### 3.1 Arrivée en douceur (page d'accueil uniquement)
 Au chargement de la page d'accueil, le titre principal et le bouton "Rejoindre l'association" apparaissent en fondu enchaîné avec un léger déplacement vertical (translateY de ~12px vers 0), l'un après l'autre avec un délai court (~100-150ms) entre chaque élément. Durée ~500-600ms, easing doux (`ease-out`).

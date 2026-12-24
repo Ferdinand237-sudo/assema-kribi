@@ -73,7 +73,7 @@ export default function MenuMobile({
         type="button"
         onClick={() => setOuvert(!ouvert)}
         aria-expanded={ouvert}
-        className="relative flex min-h-11 items-center gap-2 rounded-full bg-fond-clair px-4 font-medium"
+        className="relative flex min-h-11 items-center gap-2 rounded-full bg-fond-clair px-4 font-medium text-encre"
       >
         {ouvert ? 'Fermer' : 'Menu'}
         <Icone nom={ouvert ? 'fermer' : 'menu'} />

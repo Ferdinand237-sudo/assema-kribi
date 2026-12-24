@@ -9,13 +9,22 @@ const LARGEURS = {
 }
 
 /** Cadre commun des pages : mêmes marges et même alignement partout. */
-export function Page({ largeur = 'large', children }: { largeur?: keyof typeof LARGEURS; children: ReactNode }) {
-  return <div className={`mx-auto w-full px-5 pb-20 pt-8 sm:px-8 sm:pt-12 ${LARGEURS[largeur]}`}>{children}</div>
+export function Page({ largeur = 'large', banniere, children }: { largeur?: keyof typeof LARGEURS; banniere?: ReactNode; children: ReactNode }) {
+  const contenu = (
+    <div className={`mx-auto w-full px-5 pb-20 sm:px-8 ${banniere ? 'pt-12 sm:pt-16' : 'pt-8 sm:pt-12'} ${LARGEURS[largeur]}`}>{children}</div>
+  )
+  if (!banniere) return contenu
+  return (
+    <>
+      {banniere}
+      <div className="feuille">{contenu}</div>
+    </>
+  )
 }
 
-export function Retour({ href, children }: { href: string; children: ReactNode }) {
+export function Retour({ href, clair = false, children }: { href: string; clair?: boolean; children: ReactNode }) {
   return (
-    <a href={href} className="-ml-1.5 mb-3 inline-flex min-h-11 items-center gap-1 font-medium text-primaire-fonce hover:underline">
+    <a href={href} className={`-ml-1.5 mb-3 inline-flex min-h-11 items-center gap-1 font-medium hover:underline ${clair ? 'text-white' : 'text-primaire-fonce'}`}>
       <Icone nom="retour" />
       {children}
     </a>

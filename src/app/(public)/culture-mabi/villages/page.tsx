@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Vide, Vignette } from '@/components/page'
+import { Page, Vide, Vignette } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import Reveal from '@/components/reveal'
 import CarteVillages from '@/components/carte-villages'
 import type { Metadata } from 'next'
@@ -25,12 +26,7 @@ export default async function PageVillagesMabi() {
   )
 
   return (
-    <Page>
-      <EnTete
-        titre="Villages Mabi"
-        intro="Le recensement et la mémoire des villages de notre communauté."
-        retour={{ href: '/culture-mabi', label: 'Culture Mabi' }}
-      />
+    <Page banniere={<Banniere photo="lobe-riviere" titre="Villages Mabi" intro="Le recensement et la mémoire des villages de notre communauté." retour={{ href: '/culture-mabi', label: 'Culture Mabi' }} />}>
       {villagesLocalises.length > 0 && (
         <div className="mb-14">
           <CarteVillages villages={villagesLocalises} />

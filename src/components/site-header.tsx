@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { deconnecter } from '@/app/(auth)/actions'
+import CoquilleEntete from './coquille-entete'
 import MenuMobile from './menu-mobile'
 import NavDropdown from './nav-dropdown'
 import NavLink from './nav-link'
@@ -113,7 +114,7 @@ export default async function SiteHeader() {
   ]
 
   return (
-    <header className="sticky top-0 z-50 h-16 bg-white/95 backdrop-blur">
+    <CoquilleEntete>
       <div className="mx-auto flex h-full max-w-[88rem] items-center justify-between gap-3 px-5 sm:px-8">
         <a href="/" className="flex min-h-11 flex-shrink-0 items-center gap-2.5">
           <img src="/logo-assema.jpeg" alt="" className="h-11 w-11 rounded-full object-cover" />
@@ -163,6 +164,6 @@ export default async function SiteHeader() {
           avatarUrl={profile?.avatar_url}
         />
       </div>
-    </header>
+    </CoquilleEntete>
   )
 }

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Vide } from '@/components/page'
+import { Page, Vide } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import ContenuFormatte from '@/components/contenu-formatte'
 import type { Metadata } from 'next'
 
@@ -22,7 +23,7 @@ export default async function PageAPropos() {
   const rienRenseigne = !c.histoire && !c.vision && !c.valeurs && missions.length === 0 && objectifs.length === 0
 
   const partie = (titre: string, contenu: React.ReactNode) => (
-    <section className="grid gap-3 border-t border-trait py-10 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:py-14">
+    <section className="grid gap-3 border-t border-trait py-10 first:border-t-0 first:pt-0 lg:grid-cols-[1fr_2fr] lg:gap-12 lg:py-14">
       <h2 className="titre-section">{titre}</h2>
       <div className="max-w-2xl text-lg">{contenu}</div>
     </section>
@@ -40,8 +41,7 @@ export default async function PageAPropos() {
   )
 
   return (
-    <Page>
-      <EnTete titre="À propos de l'ASSEMA" />
+    <Page banniere={<Banniere photo="lobe-aerienne" titre="À propos de l'ASSEMA" intro="Qui nous sommes, ce qui nous rassemble et ce que nous voulons construire." />}>
       {c.histoire && partie('Présentation générale', <ContenuFormatte texte={c.histoire} />)}
       {c.vision && partie('Vision', <ContenuFormatte texte={c.vision} />)}
       {missions.length > 0 && partie('Missions', liste(missions))}

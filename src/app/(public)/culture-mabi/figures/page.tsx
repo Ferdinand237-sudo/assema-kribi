@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Portrait, Vide } from '@/components/page'
+import { Page, Portrait, Vide } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import Reveal from '@/components/reveal'
 import { extraireTexte } from '@/lib/texte'
 import type { Metadata } from 'next'
@@ -26,12 +27,7 @@ export default async function PageFiguresMabi() {
     .order('nom')
 
   return (
-    <Page>
-      <EnTete
-        titre="Grandes figures Mabi"
-        intro="Les élites, sages et héros qui ont marqué l'histoire de notre peuple."
-        retour={{ href: '/culture-mabi', label: 'Culture Mabi' }}
-      />
+    <Page banniere={<Banniere photo="lobe-cascade" titre="Grandes figures Mabi" intro="Les élites, sages et héros qui ont marqué l'histoire de notre peuple." retour={{ href: '/culture-mabi', label: 'Culture Mabi' }} />}>
       {figures && figures.length > 0 ? (
         <div className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
           {figures.map((f, i) => (

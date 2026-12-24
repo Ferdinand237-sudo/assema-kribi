@@ -37,6 +37,16 @@
 
 html {
   scroll-padding-top: 5rem;
+  scroll-behavior: smooth;
+}
+
+/* Passage en fondu d'une page à l'autre (navigateurs récents) ; l'en-tête reste en place. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
 }
 
 body {
@@ -69,6 +79,20 @@ button, summary, select, label {
     line-height: 1.05;
     letter-spacing: -0.03em;
   }
+  .titre-geant {
+    font-family: var(--font-titre);
+    font-size: clamp(2.75rem, 1.4rem + 6vw, 7rem);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+  .titre-grand {
+    font-family: var(--font-titre);
+    font-size: clamp(2.1rem, 1.4rem + 2.9vw, 4.25rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
   .titre-section {
     font-family: var(--font-titre);
     font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
@@ -83,6 +107,213 @@ button, summary, select, label {
     font-weight: 600;
     line-height: 1.25;
     letter-spacing: -0.01em;
+  }
+
+  /* En-tête : posé sur la photo, puis blanc dès qu'on défile */
+  .entete {
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(12px);
+    transition: background-color 300ms ease-out, color 300ms ease-out;
+    view-transition-name: entete;
+  }
+  .entete-transparent:not(:has([aria-expanded="true"])) {
+    background: transparent;
+    backdrop-filter: none;
+    color: var(--couleur-blanc);
+  }
+  .entete-transparent:not(:has([aria-expanded="true"])) .nav-lien:hover,
+  .entete-transparent:not(:has([aria-expanded="true"])) .nav-actif {
+    background: rgb(255 255 255 / 0.2);
+    color: var(--couleur-blanc);
+  }
+
+  /* Ouvertures en pleine image */
+  .banniere {
+    position: relative;
+    isolation: isolate;
+    margin-top: -4rem;
+    overflow: hidden;
+    background: var(--couleur-encre);
+    color: var(--couleur-blanc);
+  }
+  .banniere-fond {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .banniere-fond::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(12 22 44 / 0.88) 0%, rgb(12 22 44 / 0.5) 42%, rgb(12 22 44 / 0.08) 72%),
+      linear-gradient(to bottom, rgb(12 22 44 / 0.6), transparent 9rem);
+  }
+  .banniere-dense .banniere-fond::after {
+    background: linear-gradient(100deg, rgb(12 22 44 / 0.86) 0%, rgb(12 22 44 / 0.6) 50%, rgb(12 22 44 / 0.3) 100%);
+  }
+  .banniere-photo {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    animation: approche 2200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* Quand la page finit sur une photo, la vague du pied de page mord dessus */
+  main:has(.banniere-finale) + .pied {
+    margin-top: -2.5rem;
+  }
+  @media (min-width: 640px) {
+    main:has(.banniere-finale) + .pied {
+      margin-top: -4rem;
+    }
+  }
+  /* La page glisse par-dessus la photo, comme une feuille */
+  .feuille {
+    position: relative;
+    z-index: 1;
+    margin-top: -2.5rem;
+    border-radius: 2.5rem 2.5rem 0 0;
+    background: var(--couleur-blanc);
+  }
+
+  /* Titre d'accueil : chaque ligne monte derrière un cache */
+  .titre-heros .ligne {
+    display: block;
+    overflow: hidden;
+    padding: 0.14em 0.06em 0.12em 0;
+    margin: -0.14em 0 -0.12em;
+  }
+  .titre-heros .ligne > span {
+    display: block;
+    animation: monter-ligne 1000ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
+  }
+  .titre-heros .ligne + .ligne > span {
+    animation-delay: 240ms;
+  }
+
+  .manifeste {
+    font-family: var(--font-titre);
+    font-size: clamp(1.75rem, 1.1rem + 2.9vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+  }
+
+  /* Chapitres : chaque carte se pose sur la précédente */
+  .pile {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .chapitre {
+    position: sticky;
+    top: 5rem;
+    height: min(40rem, calc(100svh - 6.5rem));
+    min-height: 27rem;
+    overflow: hidden;
+    border-radius: 2.25rem;
+    box-shadow: 0 -10px 30px rgb(12 22 44 / 0.14);
+  }
+  .chapitre-image {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .chapitre a > div {
+    min-height: 0;
+  }
+  @media (hover: hover) {
+    .chapitre a:hover .chapitre-image {
+      transform: scale(1.05);
+    }
+  }
+
+  /* Actualité à la une et portraits : le texte posé sur l'image */
+  .une,
+  .talent {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    border-radius: 2.25rem;
+    color: var(--couleur-blanc);
+  }
+  .une {
+    min-height: 30rem;
+    height: 100%;
+    padding: 1.75rem;
+  }
+  .talent {
+    aspect-ratio: 3 / 4;
+    border-radius: 1.75rem;
+    padding: 1rem;
+  }
+  @media (min-width: 640px) {
+    .une {
+      padding: 2.5rem;
+    }
+    .talent {
+      padding: 1.5rem;
+    }
+  }
+  .une > img,
+  .talent > img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .une::before,
+  .talent:has(> img)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(12 22 44 / 0.92) 0%, rgb(12 22 44 / 0.62) 38%, transparent 78%);
+  }
+  .talent-initiale {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.12em 0.18em;
+    font-family: var(--font-titre);
+    font-size: clamp(4.5rem, 14vw, 9rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--couleur-soleil);
+  }
+  @media (hover: hover) {
+    .une:hover > img,
+    .talent:hover > img {
+      transform: scale(1.05);
+    }
+  }
+
+  /* Rangée à faire glisser du doigt */
+  .defile {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    --bord: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
+    padding: 0 var(--bord) 0.5rem;
+    scroll-padding: 0 var(--bord);
+  }
+  .defile::-webkit-scrollbar {
+    display: none;
+  }
+  .defile-carte {
+    width: min(78vw, 24rem);
+    flex-shrink: 0;
+    scroll-snap-align: start;
   }
 
   /* Navigation */
@@ -230,6 +461,24 @@ button, summary, select, label {
   .cadre .bouton-secondaire:hover:not(:disabled),
   .bouton-blanc:hover {
     background: #DCEDF9;
+  }
+  .bouton-soleil {
+    background: var(--couleur-soleil);
+    color: var(--couleur-encre);
+    font-weight: 600;
+  }
+  .bouton-soleil:hover {
+    background: #FFD769;
+  }
+  /* Sur une photo ou un fond sombre */
+  .bouton-verre {
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background: rgb(255 255 255 / 0.14);
+    color: var(--couleur-blanc);
+    backdrop-filter: blur(10px);
+  }
+  .bouton-verre:hover {
+    background: rgb(255 255 255 / 0.26);
   }
   .bouton-encre {
     background: var(--couleur-encre);
@@ -495,11 +744,11 @@ button, summary, select, label {
   .reveal {
     opacity: 1;
     transform: translateY(0);
-    transition: opacity 550ms ease-out, transform 550ms ease-out;
+    transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1), transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .reveal.reveal-attente {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(44px);
   }
 
   /* Arrivée en douceur (page d'accueil, voir section 3.1) */
@@ -507,16 +756,6 @@ button, summary, select, label {
     opacity: 0;
     transform: translateY(12px);
     animation: arrivee-douce 600ms ease-out forwards;
-  }
-
-  /* Au même moment, le soleil se lève et la toque est lancée : une seule fois. */
-  .scene-soleil {
-    animation: lever-soleil 1100ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .scene-toque {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: lancer-toque 900ms cubic-bezier(0.2, 0.9, 0.3, 1) 200ms backwards;
   }
 
   /* Transition douce pour les confirmations d'action (voir section 3.4) */
@@ -530,6 +769,57 @@ button, summary, select, label {
   }
 }
 
+/* Mouvements liés au défilement : la photo d'ouverture s'éloigne, le texte s'allume mot à mot,
+   les chapitres recouverts reculent. Sans prise en charge, tout est simplement affiché. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .banniere-fond {
+      animation: recul-photo linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .manifeste {
+      view-timeline: --manifeste block;
+    }
+    .manifeste span {
+      animation: allumer linear both;
+      animation-timeline: --manifeste;
+      animation-range: cover calc(18% + var(--i) * 34%) cover calc(26% + var(--i) * 34%);
+    }
+    .chapitre-image {
+      animation: derive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+
+@keyframes recul-photo {
+  to {
+    transform: translateY(18%) scale(1.06);
+  }
+}
+@keyframes allumer {
+  from {
+    color: rgb(22 35 63 / 0.22);
+  }
+}
+@keyframes derive {
+  from {
+    scale: 1.18;
+  }
+}
+@keyframes approche {
+  from {
+    transform: scale(1.14);
+  }
+}
+@keyframes monter-ligne {
+  from {
+    transform: translateY(110%);
+  }
+}
+
 @keyframes arrivee-douce {
   from {
     opacity: 0;
@@ -538,19 +828,6 @@ button, summary, select, label {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes lever-soleil {
-  from {
-    transform: translateY(150px);
-  }
-}
-
-@keyframes lancer-toque {
-  from {
-    opacity: 0;
-    transform: translateY(120px) rotate(-24deg);
   }
 }
 
@@ -586,12 +863,18 @@ button, summary, select, label {
     opacity: 1;
     transform: none;
   }
+  html {
+    scroll-behavior: auto;
+  }
+  @view-transition {
+    navigation: none;
+  }
+  .banniere-photo,
+  .titre-heros .ligne > span {
+    animation: none;
+  }
   .carte-interactive:hover .vignette img {
     transform: none;
-  }
-  .scene-soleil,
-  .scene-toque {
-    animation: none;
   }
   .pastille-vivante,
   .confirmation-douce {

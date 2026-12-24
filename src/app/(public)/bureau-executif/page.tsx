@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { EnTete, Page, Portrait, Vide } from '@/components/page'
+import { Page, Vide } from '@/components/page'
+import { Banniere } from '@/components/banniere'
 import Reveal from '@/components/reveal'
 
 export const dynamic = 'force-dynamic'
@@ -14,21 +15,24 @@ export default async function PageBureauExecutif() {
     .order('poste_bureau')
 
   return (
-    <Page>
-      <EnTete titre="Bureau exécutif" />
+    <Page banniere={<Banniere photo="lobe-aerienne" titre="Bureau exécutif" intro="Les étudiants qui portent l'association au quotidien." />}>
       {membres && membres.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 md:grid-cols-3 lg:grid-cols-4">
           {membres.map((m: any, i: number) => (
             <Reveal key={m.id} delayMs={(i % 4) * 80}>
-              <a href={`/membres/${m.id}`} className="carte-interactive text-center">
-                <Portrait
-                  src={m.profile_privacy?.show_photo ? m.avatar_url : null}
-                  nom={m.first_name}
-                  className="mx-auto h-32 w-32 text-5xl sm:h-44 sm:w-44"
-                />
-                <h2 className="titre-carte mt-4">{m.first_name} {m.last_name}</h2>
-                <p className="font-medium text-primaire-fonce">{m.poste_bureau}</p>
-                {m.bio && <p className="mt-2 line-clamp-3 text-encre/75">{m.bio}</p>}
+              <a href={`/membres/${m.id}`} className="carte-interactive">
+                <div className={`talent ${i % 2 ? 'bg-encre' : 'bg-primaire-fonce'}`}>
+                  {m.profile_privacy?.show_photo && m.avatar_url ? (
+                    <img src={m.avatar_url} alt="" loading="lazy" />
+                  ) : (
+                    <span aria-hidden="true" className="talent-initiale">{m.first_name?.trim()?.[0]?.toUpperCase() ?? '?'}</span>
+                  )}
+                  <div className="relative">
+                    <h2 className="titre-carte !text-white">{m.first_name} {m.last_name}</h2>
+                    <p>{m.poste_bureau}</p>
+                  </div>
+                </div>
+                {m.bio && <p className="mt-4 line-clamp-3 text-encre/75">{m.bio}</p>}
               </a>
             </Reveal>
           ))}

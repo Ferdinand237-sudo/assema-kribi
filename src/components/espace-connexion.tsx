@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import SceneKribi from './scene-kribi'
+import { Photo } from './banniere'
 
-/** Mise en page des écrans de connexion : le formulaire, et la plage de Kribi à côté sur grand écran. */
+/** Mise en page des écrans de connexion : le formulaire, et les chutes de la Lobé à côté sur grand écran. */
 export default function EspaceConnexion({ titre, intro, children }: { titre: string; intro?: ReactNode; children?: ReactNode }) {
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-5 py-10 sm:px-8 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-2 lg:gap-16">
@@ -11,7 +11,7 @@ export default function EspaceConnexion({ titre, intro, children }: { titre: str
         {children}
       </div>
       <div className="relative hidden overflow-hidden rounded-[3rem] bg-fond-clair lg:block">
-        <SceneKribi serre className="absolute inset-x-0 bottom-0 w-full" />
+        <Photo nom="lobe-cascade" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     </div>
   )
